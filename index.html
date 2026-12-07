@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
       <li><b>JODI PASTE:</b> नंबर और पॉइंट जोड़ना।</li>
       <li><b>FROM–TO:</b> नंबरों की रेंज बनाना।</li>
       <li><b>PASSCODE, HELP, MORE / LESS, DELETE ALL और SEND TO:</b> अतिरिक्त सुविधाएँ।</li>
-      <li><b>WP, INTO और INTU:</b> गणना में शामिल हैं। WP पर हर दो-अंकों वाले नंबर की उलटी जोड़ी बनती है; वैल्यू दोगुनी नहीं होती।</li>
+      <li><b>WP, INTO, INTU और PALT:</b> गणना में शामिल हैं। <code>(100 intu palt 70</code> होने पर दोनों वैल्यू जुड़कर (170) गुणा होंगी।</li>
     </ul>
     <p class="small">कैलकुलेशन के बाद <b>ADD TO LEDGER + UPDATE BOARD</b> दबाएँ। इससे वैल्यू Ledger में सेव होगी और Jantri Board अपडेट होगा।</p>
     <p class="small"><b>GitHub पर लगाने के लिए:</b> यह HTML फ़ाइल डाउनलोड करें और अपनी वेबसाइट की पुरानी HTML फ़ाइल की जगह इसे अपलोड करें।</p>
@@ -113,26 +113,26 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="23,45,67(10)
+  <textarea id="message" placeholder="33 24 80(100 intu palt 70
+06 52 54 36 34(50 intu palt 40
 23,45,67(10wp)
-12,34(5)wp
 73,78,23,28,68 into 15"></textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">नियम: WP होने पर हर 2-अंकों वाले नंबर की उलटी जोड़ी अपने-आप बनेगी (जैसे 23 से 32)। वैल्यू दोगुनी नहीं होगी। हर अलग नंबर की गिनती × ब्रैकेट वैल्यू होगी।</p>
+  <p class="hint">नियम: <b>(100 intu palt 70</b> होने पर बाहर की वैल्यू (100) और पलट की वैल्यू (70) आपस में जुड़कर (170) फिर नंबरों से गुणा होगी। WP होने पर उलटी जोड़ी बनेगी।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
     <button class="green" onclick="copyResult()">COPY RESULT</button>
     <button class="green" onclick="addToLedger()">ADD TO LEDGER + UPDATE BOARD</button>
-    <button onclick="clearResult()">CLEAR</button>
+    <button class="red" onclick="clearResult()">CLEAR</button>
   </div>
 </section>
 
-<!-- नया जोड़ा गया LIVE CALCULATOR पेज -->
+<!-- LIVE CALCULATOR पेज -->
 <section class="page panel hidden" id="liveCalcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>LIVE CALCULATOR</span></div>
   <h2>Live Calculator — सामान्य गणित</h2>
@@ -258,13 +258,12 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
     <li>SUBMIT / CALCULATE दबाकर Calculation Result और Grand Total देखें।</li>
+    <li><code>33 24 80(100 intu palt 70</code> जैसे फ़ॉर्मेट में 100 और 70 अपने-आप जुड़कर 170 होंगे और फिर 3 नंबरों से गुणा (3 × 170 = 510) होंगे।</li>
     <li>WP लगे होने पर हर दो-अंकों वाले नंबर की उलटी जोड़ी भी बनेगी; वैल्यू दोगुनी नहीं होगी।</li>
     <li>INTO और INTU वाले फ़ॉर्मेट भी डाल सकते हैं।</li>
     <li>ADD TO LEDGER + UPDATE BOARD दबाने पर नंबर और पॉइंट Ledger में सेव होंगे और Board अपडेट होगा।</li>
     <li>LIVE CALCULATOR में आप सामान्य जोड़, घटाव, गुणा और भाग कर सकते हैं।</li>
     <li>CURRENT LEDGER में नंबर जोड़ें या हटाएँ। FINAL JANTRI में नंबरों की कुल वैल्यू और Grand Total देखें।</li>
-    <li>MESSAGE COPY में Find &amp; Replace बार-बार चलाएँ और मैसेज कॉपी करें।</li>
-    <li>JODI PASTE नंबर जोड़ता है, FROM–TO नंबरों की रेंज बनाता है, और FINAL JANTRI से CSV डाउनलोड या डेटा शेयर कर सकते हैं।</li>
   </ol>
 </section>
 </main>
@@ -276,10 +275,30 @@ const $=id=>document.getElementById(id);
 function navigate(id){if(currentPage!==id)historyPages.push(currentPage);$('homePage').classList.add('hidden');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');currentPage=id;window.scrollTo(0,0)}
 function goBack(){let prev=historyPages.pop()||'homePage';$('homePage').classList.toggle('hidden',prev!=='homePage');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));if(prev!=='homePage')$(prev).classList.remove('hidden');currentPage=prev;window.scrollTo(0,0)}
 function keyNum(n){return String(n).padStart(3,'0')}function nums(s){return s.match(/\d+/g)||[]}
+
 function parseLine(line,wpMode){
  let groups=[],occupied=[],m;
+
+ // 1. Special Rule: Numbers(Val1 intu/into palt/plt Val2) -> Val1 + Val2 plus hokar multiply honge
+ const ipr=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(?:intu|into)\s*(?:palt|plt)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ while((m=ipr.exec(line))!==null){
+  let ns=nums(m[1]);
+  if(!ns.length)continue;
+  let v1=Number(m[2]), v2=Number(m[3]);
+  let combinedVal = Number((v1 + v2).toFixed(8));
+  if(ns.length===1 && ns[0].length!==2){
+   parseErrors.push('Error: '+m[0].trim()+' — नंबर में कम से कम 2 अंक होने चाहिए।');
+   occupied.push([m.index,ipr.lastIndex]);
+   continue;
+  }
+  groups.push({numbers:ns,value:combinedVal});
+  occupied.push([m.index,ipr.lastIndex]);
+ }
+
+ // 2. Standard Bracket Format: 23,45,67(10) or (10wp)
  const br=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(wp|write|joda\s*cut|jodacut|jc)?/gi;
  while((m=br.exec(line))!==null){
+  if(occupied.some(([a,b])=>m.index<b && br.lastIndex>a))continue;
   let ns=nums(m[1]);if(!ns.length)continue;
   let v=Number(m[2]),mode=(m[3]||'').toLowerCase().replace(/\s+/g,'');
   if(ns.length===1 && ns[0].length>2){
@@ -296,8 +315,11 @@ function parseLine(line,wpMode){
   }
   groups.push({numbers:ns,value:v});occupied.push([m.index,br.lastIndex]);
  }
+
+ // 3. Standard INTO / INTU Format: 73,78,23 into 15
  const ir=/\b(?:into|intu)\b/gi;
  while((m=ir.exec(line))!==null){
+  if(occupied.some(([a,b])=>m.index<b && ir.lastIndex>a))continue;
   let pos=m.index,end=ir.lastIndex,left=line.slice(0,pos),right=line.slice(end),ns=[],v=null,start=pos,finish=end;
   let lm=left.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*[:=,;-]*\s*$/),rm=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/);
   if(lm&&rm){ns=nums(lm[1]);v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length}
@@ -308,12 +330,14 @@ function parseLine(line,wpMode){
    occupied.push([start,finish]);groups.push({numbers:ns,value:v});
   }
  }
+
  let chars=line.split('');
  occupied.forEach(([a,b])=>{for(let i=Math.max(0,a);i<Math.min(chars.length,b);i++)chars[i]=' '});
  let remainder=chars.join('').replace(/[()[\]{}.,;:|/\\\-_=+*#]+/g,' ').replace(/\s+/g,' ').trim();
  if(remainder)unmultipliedParts.push(remainder);
  return groups
 }
+
 function calculate(){
  previewGroups=[];parseErrors=[];unmultipliedParts=[];
  $('message').value.split(/\n/).forEach(l=>previewGroups.push(...parseLine(l,false)));
