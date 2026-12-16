@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
       <li><b>JODI PASTE:</b> नंबर और पॉइंट जोड़ना।</li>
       <li><b>FROM–TO:</b> नंबरों की रेंज बनाना।</li>
       <li><b>PASSCODE, HELP, MORE / LESS, DELETE ALL और SEND TO:</b> अतिरिक्त सुविधाएँ।</li>
-      <li><b>WP, INTO, INTU और PALT:</b> गणना में शामिल हैं। <code>(100 intu palt 70</code> होने पर दोनों वैल्यू जुड़कर (170) गुणा होंगी।</li>
+      <li><b>WP, INTO, INTU, PALT और PLAT:</b> गणना में शामिल हैं। <code>into 30 plat 30</code> होने पर दोनों वैल्यू जुड़कर (60) गुणा होंगी।</li>
     </ul>
     <p class="small">कैलकुलेशन के बाद <b>ADD TO LEDGER + UPDATE BOARD</b> दबाएँ। इससे वैल्यू Ledger में सेव होगी और Jantri Board अपडेट होगा।</p>
     <p class="small"><b>GitHub पर लगाने के लिए:</b> यह HTML फ़ाइल डाउनलोड करें और अपनी वेबसाइट की पुरानी HTML फ़ाइल की जगह इसे अपलोड करें।</p>
@@ -113,16 +113,15 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="33 24 80(100 intu palt 70
-06 52 54 36 34(50 intu palt 40
-23,45,67(10wp)
-73,78,23,28,68 into 15"></textarea>
+  <textarea id="message" placeholder="13 31 into 110
+14 35 25 12 into 30 plat 30
+19 82 37 96 51 01 50 60 16 56 59 90 into 15 plat 15"></textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">नियम: <b>(100 intu palt 70</b> होने पर बाहर की वैल्यू (100) और पलट की वैल्यू (70) आपस में जुड़कर (170) फिर नंबरों से गुणा होगी। WP होने पर उलटी जोड़ी बनेगी।</p>
+  <p class="hint">नियम: <b>into/intu ... plat/plt/palt</b> होने पर दोनों वैल्यू जुड़कर नंबरों की संख्या से गुणा होंगी (जैसे <code>14 35 25 12 into 30 plat 30 = 4×60=240</code>)। WP होने पर उलटी जोड़ी बनेगी।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -258,9 +257,9 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
     <li>SUBMIT / CALCULATE दबाकर Calculation Result और Grand Total देखें।</li>
-    <li><code>33 24 80(100 intu palt 70</code> जैसे फ़ॉर्मेट में 100 और 70 अपने-आप जुड़कर 170 होंगे और फिर 3 नंबरों से गुणा (3 × 170 = 510) होंगे।</li>
+    <li><code>14 35 25 12 into 30 plat 30</code> जैसे फ़ॉर्मेट में 30 और 30 जुड़कर 60 होंगे और फिर 4 नंबरों से गुणा (4×60=240) होंगे।</li>
     <li>WP लगे होने पर हर दो-अंकों वाले नंबर की उलटी जोड़ी भी बनेगी; वैल्यू दोगुनी नहीं होगी।</li>
-    <li>INTO और INTU वाले फ़ॉर्मेट भी डाल सकते हैं।</li>
+    <li>INTO, INTU, PALT और PLAT वाले फ़ॉर्मेट भी डाल सकते हैं।</li>
     <li>ADD TO LEDGER + UPDATE BOARD दबाने पर नंबर और पॉइंट Ledger में सेव होंगे और Board अपडेट होगा।</li>
     <li>LIVE CALCULATOR में आप सामान्य जोड़, घटाव, गुणा और भाग कर सकते हैं।</li>
     <li>CURRENT LEDGER में नंबर जोड़ें या हटाएँ। FINAL JANTRI में नंबरों की कुल वैल्यू और Grand Total देखें।</li>
@@ -279,8 +278,8 @@ function keyNum(n){return String(n).padStart(3,'0')}function nums(s){return s.ma
 function parseLine(line,wpMode){
  let groups=[],occupied=[],m;
 
- // 1. Special Rule: Numbers(Val1 intu/into palt/plt Val2) -> Val1 + Val2 plus hokar multiply honge
- const ipr=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(?:intu|into)\s*(?:palt|plt)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ // 1. Special Rule: Numbers(Val1 intu/into palt/plt/plat Val2) -> Val1 + Val2 plus hokar multiply honge
+ const ipr=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(?:intu|into)\s*(?:palt|plt|plat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=ipr.exec(line))!==null){
   let ns=nums(m[1]);
   if(!ns.length)continue;
@@ -291,7 +290,7 @@ function parseLine(line,wpMode){
    occupied.push([m.index,ipr.lastIndex]);
    continue;
   }
-  groups.push({numbers:ns,value:combinedVal});
+  groups.push({numbers:ns,value:combinedVal,rawText:m[0].trim(),isPlatPair:true});
   occupied.push([m.index,ipr.lastIndex]);
  }
 
@@ -316,18 +315,32 @@ function parseLine(line,wpMode){
   groups.push({numbers:ns,value:v});occupied.push([m.index,br.lastIndex]);
  }
 
- // 3. Standard INTO / INTU Format: 73,78,23 into 15
+ // 3. INTO / INTU with optional PALT / PLAT / PLT: 14 35 25 12 into 30 plat 30 or 13 31 into 110
  const ir=/\b(?:into|intu)\b/gi;
  while((m=ir.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && ir.lastIndex>a))continue;
-  let pos=m.index,end=ir.lastIndex,left=line.slice(0,pos),right=line.slice(end),ns=[],v=null,start=pos,finish=end;
-  let lm=left.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*[:=,;-]*\s*$/),rm=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/);
-  if(lm&&rm){ns=nums(lm[1]);v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length}
-  else if(rm){v=Number(rm[1]);let tail=right.slice(rm[0].length),nm=tail.match(/^\s*[:=,;.-]*\s*((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)/);if(nm){ns=nums(nm[1]);finish=end+rm[0].length+nm[0].length}}
-  else{let vm=left.match(/(\d+(?:\.\d+)?)\s*[:=,;-]*\s*$/);if(vm){v=Number(vm[1]);let bef=left.slice(0,vm.index),nm=bef.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*$/);if(nm){ns=nums(nm[1]);start=nm.index}}}
+  let pos=m.index,end=ir.lastIndex,left=line.slice(0,pos),right=line.slice(end),ns=[],v=null,start=pos,finish=end,isPlatPair=false;
+  let lm=left.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*[:=,;-]*\s*$/);
+  let rmPlat=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/i);
+  let rm=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/);
+
+  if(lm && rmPlat){
+   ns=nums(lm[1]);
+   let v1=Number(rmPlat[1]), v2=Number(rmPlat[2]);
+   v=Number((v1+v2).toFixed(8));
+   isPlatPair=true;
+   start=pos-lm[0].length;
+   finish=end+rmPlat[0].length;
+  }else if(lm && rm){
+   ns=nums(lm[1]);v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length;
+  }else if(rm){
+   v=Number(rm[1]);let tail=right.slice(rm[0].length),nm=tail.match(/^\s*[:=,;.-]*\s*((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)/);if(nm){ns=nums(nm[1]);finish=end+rm[0].length+nm[0].length}
+  }else{
+   let vm=left.match(/(\d+(?:\.\d+)?)\s*[:=,;-]*\s*$/);if(vm){v=Number(vm[1]);let bef=left.slice(0,vm.index),nm=bef.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*$/);if(nm){ns=nums(nm[1]);start=nm.index}}
+  }
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
    if(ns.length===1 && ns[0].length!==2){parseErrors.push('Error: '+line.slice(Math.max(0,start),Math.min(line.length,finish)).trim()+' — '+ns[0]+' एक ही नंबर है; 2 अंकों वाला नंबर या अलग-अलग नंबर लिखें।');continue}
-   occupied.push([start,finish]);groups.push({numbers:ns,value:v});
+   occupied.push([start,finish]);groups.push({numbers:ns,value:v,rawText:line.slice(Math.max(0,start),Math.min(line.length,finish)).trim(),isPlatPair});
   }
  }
 
@@ -342,7 +355,15 @@ function calculate(){
  previewGroups=[];parseErrors=[];unmultipliedParts=[];
  $('message').value.split(/\n/).forEach(l=>previewGroups.push(...parseLine(l,false)));
  let total=0,lines=[];
- previewGroups.forEach(g=>{let t=g.numbers.length*g.value;total+=t;lines.push(g.numbers.join(' ')+' | '+g.numbers.length+' × '+g.value+' = '+t+'\nLine total = '+t)});
+ previewGroups.forEach(g=>{
+  let t=g.numbers.length*g.value;
+  total+=t;
+  if(g.isPlatPair && g.rawText){
+   lines.push(g.rawText+' = '+g.numbers.length+'×'+g.value+'='+t);
+  }else{
+   lines.push(g.numbers.join(' ')+' = '+g.numbers.length+'×'+g.value+'='+t);
+  }
+ });
  if(unmultipliedParts.length){lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');unmultipliedParts.forEach((x,i)=>lines.push((i+1)+'. '+x))}
  if(parseErrors.length)lines.push('\nERRORS:',...parseErrors);
  lines.push('--------------------','GROUPS = '+previewGroups.length,'GRAND TOTAL = '+total);
