@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
       <li><b>JODI PASTE:</b> नंबर और पॉइंट जोड़ना।</li>
       <li><b>FROM–TO:</b> नंबरों की रेंज बनाना।</li>
       <li><b>PASSCODE, HELP, MORE / LESS, DELETE ALL और SEND TO:</b> अतिरिक्त सुविधाएँ।</li>
-      <li><b>WP, INTO, INTU, PALT, PALAT और PLAT:</b> गणना में शामिल हैं। <code>38-06-88-56-95-99-90-18-100(100 palat 50</code> होने पर सीधे नंबर और पलट की गुणा अलग-अलग होगी।</li>
+      <li><b>WP, INTO, INTU, PALT, PALAT, PLT और PLAT:</b> गणना में शामिल हैं। <code>38-06-88-56-95-99-90-18-100(100 palat 50</code> (या <code>palt</code> / <code>plt</code>) होने पर सीधे नंबर और पलट की गुणा अलग-अलग होगी।</li>
     </ul>
     <p class="small">कैलकुलेशन के बाद <b>ADD TO LEDGER + UPDATE BOARD</b> दबाएँ। इससे वैल्यू Ledger में सेव होगी और Jantri Board अपडेट होगा।</p>
     <p class="small"><b>GitHub पर लगाने के लिए:</b> यह HTML फ़ाइल डाउनलोड करें और अपनी वेबसाइट की पुरानी HTML फ़ाइल की जगह इसे अपलोड करें।</p>
@@ -114,15 +114,15 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
   <textarea id="message" placeholder="38-06-88-56-95-99-90-18-100(100 palat 50
-38-06-88-56-95-99-90-18-100---×100 palat 50
-13 31 into 110
-14 35 25 12 into 30 plat 30"></textarea>
+38-06-88-56-95-99-90-18-100(100 palt 50
+38-06-88-56-95-99-90-18-100(100 plt 50
+13 31 into 110"></textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">नियम: <b>(100 palat 50</b> या <b>---×100 palat 50</b> होने पर सीधे नंबरों की गुणा अलग और पलट (उलटी जोड़ी) की गुणा अलग होगी; 3-अंकों वाले नंबर (जैसे <code>100</code>) पलट में स्किप होकर नोट में दिखेंगे।</p>
+  <p class="hint">नियम: <b>(100 palat 50</b>, <b>(100 palt 50</b>, <b>(100 plt 50</b> या <b>---×100 palat 50</b> होने पर सीधे नंबरों की गुणा अलग और पलट (उलटी जोड़ी) की गुणा अलग होगी; 3-अंकों वाले नंबर (जैसे <code>100</code>) पलट में स्किप होकर नोट में दिखेंगे।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -258,7 +258,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
     <li>SUBMIT / CALCULATE दबाकर Calculation Result और Grand Total देखें।</li>
-    <li><code>38-06-88-56-95-99-90-18-100(100 palat 50</code> में सीधे नंबर और पलट की गुणा अलग-अलग होती है, और <code>100</code> जैसे 3-अंकों वाले नंबर पलट में स्किप होकर नोट में दिखते हैं।</li>
+    <li><code>38-06-88-56-95-99-90-18-100(100 palat 50</code> (या <code>palt</code> / <code>plt</code>) में सीधे नंबर और पलट की गुणा अलग-अलग होती है।</li>
     <li><code>14 35 25 12 into 30 plat 30</code> में 30 और 30 जुड़कर 60 होंगे और फिर 4 नंबरों से गुणा (4×60=240) होंगे।</li>
     <li>ADD TO LEDGER + UPDATE BOARD दबाने पर नंबर और पॉइंट Ledger में सेव होंगे और Board अपडेट होगा।</li>
     <li>LIVE CALCULATOR में आप सामान्य जोड़, घटाव, गुणा और भाग कर सकते हैं।</li>
@@ -293,8 +293,8 @@ function getPalatNumbers(ns){
 function parseLine(line,wpMode){
  let groups=[],occupied=[],m;
 
- // 0a. Bracket Palat Rule: 38-06-88-56-95-99-90-18-100(100 palat 50
- const pBracket=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plat|plt)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ // 0a. Bracket Palat Rule: 38-06-88-56-95-99-90-18-100(100 palat/palt/plt/plat 50
+ const pBracket=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plt|plat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=pBracket.exec(line))!==null){
   let ns=nums(m[1]);
   if(!ns.length)continue;
@@ -310,8 +310,8 @@ function parseLine(line,wpMode){
   occupied.push([m.index,pBracket.lastIndex]);
  }
 
- // 0b. Split Palat Rule: 38-06-88-56-95-99-90-18-100---×100 palat 50
- const pSplit=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*[-–—_=]*\s*[×x*]\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plat|plt)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/gi;
+ // 0b. Split Palat Rule: 38-06-88-56-95-99-90-18-100---×100 palat/palt/plt/plat 50
+ const pSplit=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*[-–—_=]*\s*[×x*]\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plt|plat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/gi;
  while((m=pSplit.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && pSplit.lastIndex>a))continue;
   let ns=nums(m[1]);
@@ -328,7 +328,7 @@ function parseLine(line,wpMode){
   occupied.push([m.index,pSplit.lastIndex]);
  }
 
- // 1. Special Rule: Numbers(Val1 intu/into palt/plt/plat Val2) -> Val1 + Val2 plus hokar multiply honge
+ // 1. Special Rule: Numbers(Val1 intu/into palt/plt/plat/palat Val2) -> Val1 + Val2 plus hokar multiply honge
  const ipr=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(?:intu|into)\s*(?:palt|plt|plat|palat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=ipr.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && ipr.lastIndex>a))continue;
@@ -366,7 +366,7 @@ function parseLine(line,wpMode){
   groups.push({numbers:ns,value:v});occupied.push([m.index,br.lastIndex]);
  }
 
- // 3. INTO / INTU with optional PALT / PLAT / PLT: 14 35 25 12 into 30 plat 30 or 13 31 into 110
+ // 3. INTO / INTU with optional PALT / PLAT / PLT / PALAT: 14 35 25 12 into 30 plat 30 or 13 31 into 110
  const ir=/\b(?:into|intu)\b/gi;
  while((m=ir.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && ir.lastIndex>a))continue;
