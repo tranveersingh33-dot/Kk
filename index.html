@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
       <li><b>JODI PASTE:</b> नंबर और पॉइंट जोड़ना।</li>
       <li><b>FROM–TO:</b> नंबरों की रेंज बनाना।</li>
       <li><b>PASSCODE, HELP, MORE / LESS, DELETE ALL और SEND TO:</b> अतिरिक्त सुविधाएँ।</li>
-      <li><b>WP, INTO, INTU, PALT, PALAT और PLAT:</b> गणना में शामिल हैं। <code>38-06-88-56-95-99-90-18-100---×100 palat 50</code> होने पर सीधे नंबर और पलट की गुणा अलग-अलग होगी।</li>
+      <li><b>WP, INTO, INTU, PALT, PALAT और PLAT:</b> गणना में शामिल हैं। <code>38-06-88-56-95-99-90-18-100(100 palat 50</code> होने पर सीधे नंबर और पलट की गुणा अलग-अलग होगी।</li>
     </ul>
     <p class="small">कैलकुलेशन के बाद <b>ADD TO LEDGER + UPDATE BOARD</b> दबाएँ। इससे वैल्यू Ledger में सेव होगी और Jantri Board अपडेट होगा।</p>
     <p class="small"><b>GitHub पर लगाने के लिए:</b> यह HTML फ़ाइल डाउनलोड करें और अपनी वेबसाइट की पुरानी HTML फ़ाइल की जगह इसे अपलोड करें।</p>
@@ -113,7 +113,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="38-06-88-56-95-99-90-18-100---×100 palat 50
+  <textarea id="message" placeholder="38-06-88-56-95-99-90-18-100(100 palat 50
+38-06-88-56-95-99-90-18-100---×100 palat 50
 13 31 into 110
 14 35 25 12 into 30 plat 30"></textarea>
   <div class="actions">
@@ -121,7 +122,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">नियम: <b>---×100 palat 50</b> होने पर सीधे नंबरों की गुणा अलग और पलट (उलटी जोड़ी) की गुणा अलग होगी। <b>into 30 plat 30</b> में दोनों वैल्यू जुड़कर गुणा होंगी।</p>
+  <p class="hint">नियम: <b>(100 palat 50</b> या <b>---×100 palat 50</b> होने पर सीधे नंबरों की गुणा अलग और पलट (उलटी जोड़ी) की गुणा अलग होगी; 3-अंकों वाले नंबर (जैसे <code>100</code>) पलट में स्किप होकर नोट में दिखेंगे।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -257,7 +258,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
     <li>SUBMIT / CALCULATE दबाकर Calculation Result और Grand Total देखें।</li>
-    <li><code>38-06-88-56-95-99-90-18-100---×100 palat 50</code> में सीधे नंबर और पलट की गुणा अलग-अलग होती है।</li>
+    <li><code>38-06-88-56-95-99-90-18-100(100 palat 50</code> में सीधे नंबर और पलट की गुणा अलग-अलग होती है, और <code>100</code> जैसे 3-अंकों वाले नंबर पलट में स्किप होकर नोट में दिखते हैं।</li>
     <li><code>14 35 25 12 into 30 plat 30</code> में 30 और 30 जुड़कर 60 होंगे और फिर 4 नंबरों से गुणा (4×60=240) होंगे।</li>
     <li>ADD TO LEDGER + UPDATE BOARD दबाने पर नंबर और पॉइंट Ledger में सेव होंगे और Board अपडेट होगा।</li>
     <li>LIVE CALCULATOR में आप सामान्य जोड़, घटाव, गुणा और भाग कर सकते हैं।</li>
@@ -267,7 +268,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 </main>
 
 <script>
-let currentPage='homePage',historyPages=[],previewGroups=[],parseErrors=[],unmultipliedParts=[],ledger=[],selected=new Set(),passcode='';
+let currentPage='homePage',historyPages=[],previewGroups=[],parseErrors=[],unmultipliedParts=[],palatNotes=[],ledger=[],selected=new Set(),passcode='';
 function loginApp(event){event.preventDefault();const name=$('loginName').value.trim().toLowerCase();const password=$('loginPassword').value;if(name==='kk'&&password==='8946'){$('loginScreen').classList.add('hidden');$('loginPassword').value='';$('loginError').textContent='';return false}$('loginError').textContent='Login या password गलत है।';$('loginPassword').value='';return false}
 const $=id=>document.getElementById(id);
 function navigate(id){if(currentPage!==id)historyPages.push(currentPage);$('homePage').classList.add('hidden');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');currentPage=id;window.scrollTo(0,0)}
@@ -275,29 +276,54 @@ function goBack(){let prev=historyPages.pop()||'homePage';$('homePage').classLis
 function keyNum(n){return String(n).padStart(3,'0')}function nums(s){return s.match(/\d+/g)||[]}
 
 function getPalatNumbers(ns){
- let out=[];
+ let out=[],skippedThreeDigit=[];
  ns.forEach(n=>{
+  if(n.length>2){
+   if(!skippedThreeDigit.includes(n))skippedThreeDigit.push(n);
+   return;
+  }
   if(n.length===2){
    let rev=n[1]+n[0];
    if(rev!==n && !out.includes(rev))out.push(rev);
   }
  });
- return out;
+ return {numbers:out,skippedThreeDigit};
 }
 
 function parseLine(line,wpMode){
  let groups=[],occupied=[],m;
 
- // 0. Split Palat Rule: 38-06-88-56-95-99-90-18-100---×100 palat 50
- const pSplit=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*[-–—_=]*\s*[×x*]\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plat|plt)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/gi;
- while((m=pSplit.exec(line))!==null){
+ // 0a. Bracket Palat Rule: 38-06-88-56-95-99-90-18-100(100 palat 50
+ const pBracket=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plat|plt)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ while((m=pBracket.exec(line))!==null){
   let ns=nums(m[1]);
   if(!ns.length)continue;
   let vMain=Number(m[2]), vPalat=Number(m[3]);
-  let palatNs=getPalatNumbers(ns);
+  let palatInfo=getPalatNumbers(ns);
   groups.push({numbers:ns,value:vMain,label:ns.join(' ')+'='+ns.length+'×'+vMain+'='+(ns.length*vMain)});
-  if(palatNs.length && vPalat>0){
-   groups.push({numbers:palatNs,value:vPalat,label:palatNs.join(' ')+'='+palatNs.length+'×'+vPalat+'='+(palatNs.length*vPalat)});
+  if(palatInfo.skippedThreeDigit.length){
+   palatNotes.push('NOTE: 3-digit numbers skipped in palat: '+palatInfo.skippedThreeDigit.join(', '));
+  }
+  if(palatInfo.numbers.length && vPalat>0){
+   groups.push({numbers:palatInfo.numbers,value:vPalat,label:palatInfo.numbers.join(' ')+'='+palatInfo.numbers.length+'×'+vPalat+'='+(palatInfo.numbers.length*vPalat)});
+  }
+  occupied.push([m.index,pBracket.lastIndex]);
+ }
+
+ // 0b. Split Palat Rule: 38-06-88-56-95-99-90-18-100---×100 palat 50
+ const pSplit=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*[-–—_=]*\s*[×x*]\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plat|plt)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/gi;
+ while((m=pSplit.exec(line))!==null){
+  if(occupied.some(([a,b])=>m.index<b && pSplit.lastIndex>a))continue;
+  let ns=nums(m[1]);
+  if(!ns.length)continue;
+  let vMain=Number(m[2]), vPalat=Number(m[3]);
+  let palatInfo=getPalatNumbers(ns);
+  groups.push({numbers:ns,value:vMain,label:ns.join(' ')+'='+ns.length+'×'+vMain+'='+(ns.length*vMain)});
+  if(palatInfo.skippedThreeDigit.length){
+   palatNotes.push('NOTE: 3-digit numbers skipped in palat: '+palatInfo.skippedThreeDigit.join(', '));
+  }
+  if(palatInfo.numbers.length && vPalat>0){
+   groups.push({numbers:palatInfo.numbers,value:vPalat,label:palatInfo.numbers.join(' ')+'='+palatInfo.numbers.length+'×'+vPalat+'='+(palatInfo.numbers.length*vPalat)});
   }
   occupied.push([m.index,pSplit.lastIndex]);
  }
@@ -377,7 +403,7 @@ function parseLine(line,wpMode){
 }
 
 function calculate(){
- previewGroups=[];parseErrors=[];unmultipliedParts=[];
+ previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
  $('message').value.split(/\n/).forEach(l=>previewGroups.push(...parseLine(l,false)));
  let total=0,lines=[];
  previewGroups.forEach(g=>{
@@ -391,12 +417,13 @@ function calculate(){
    lines.push(g.numbers.join(' ')+' = '+g.numbers.length+'×'+g.value+'='+t);
   }
  });
+ if(palatNotes.length){lines.push('\nPALAT NOTES:',...palatNotes)}
  if(unmultipliedParts.length){lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');unmultipliedParts.forEach((x,i)=>lines.push((i+1)+'. '+x))}
  if(parseErrors.length)lines.push('\nERRORS:',...parseErrors);
  lines.push('--------------------','GROUPS = '+previewGroups.length,'GRAND TOTAL = '+total);
  $('calcResult').textContent=lines.join('\n');renderBoard()
 }
-function addToLedger(){if(!previewGroups.length)calculate();if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}previewGroups.forEach(g=>g.numbers.forEach(n=>ledger.push({number:keyNum(n),value:g.value})));previewGroups=[];renderLedger();renderBoard();navigate('boardPage')}
+function addToLedger(){if(!previewGroups.length)calculate();if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}previewGroups.forEach(g=>g.numbers.forEach(n=>ledger.push({number:keyNum(n),value:g.value})));previewGroups=[];palatNotes=[];renderLedger();renderBoard();navigate('boardPage')}
 function totals(preview=true){let o={};ledger.forEach(x=>o[x.number]=(o[x.number]||0)+x.value);if(preview)previewGroups.forEach(g=>g.numbers.forEach(n=>{let k=keyNum(n);o[k]=(o[k]||0)+g.value}));return o}
 function renderBoard(){let a=Number($('boardFrom').value)||1,b=Number($('boardTo').value)||100;if(a<0||b<a||b>999||b-a>500){a=1;b=100}let vals=totals(true);$('board').innerHTML='';for(let i=a;i<=b;i++){let n=keyNum(i),el=document.createElement('button');el.className='tile'+(selected.has(n)?' selected':'');el.innerHTML='<strong>'+n+'</strong><span>'+(vals[n]||'')+'</span>';el.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderBoard()};$('board').appendChild(el)}$('points').textContent='POINTS: '+ledger.reduce((s,x)=>s+x.value,0)}
 function boardDone(){let n=$('boardNumber').value.trim(),v=Number($('boardAmount').value);if(!n||!Number.isFinite(v)||v<=0){alert('Number और Amount भरें।');return}ledger.push({number:keyNum(n),value:v});$('boardNumber').value='';$('boardAmount').value='';renderBoard();alert('Board और Ledger अपडेट हो गए।')}
@@ -404,8 +431,8 @@ function selectAll(){for(let i=Number($('boardFrom').value)||1;i<=(Number($('boa
 function renderLedger(){$('ledgerRows').innerHTML=ledger.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.number+'</td><td>'+x.value+'</td><td><button class="red" style="padding:6px" onclick="removeRow('+i+')">DELETE</button></td></tr>').join('');let sum=ledger.reduce((s,x)=>s+x.value,0);$('ledgerTotal').textContent=sum;$('grandTotal').textContent=sum;let o=totals(false);$('finalText').textContent=Object.keys(o).sort().map(n=>n+' = '+o[n]).join('\n')||'अभी कोई डेटा नहीं।';$('points').textContent='POINTS: '+sum;renderBoard()}
 function removeRow(i){ledger.splice(i,1);renderLedger()}function manualAdd(){let ns=nums($('manualNumber').value),v=Number($('manualValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और पॉइंट भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));$('manualNumber').value='';$('manualValue').value='';renderLedger()}
 function addJodi(){let ns=nums($('jodiInput').value),v=Number($('jodiValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और वैल्यू भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));renderLedger();navigate('ledgerPage')}
-function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];previewGroups=[];selected.clear();$('message').value='';$('calcResult').textContent='Calculation result yahan aayega.';renderLedger()}}
-function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];renderLedger()}}function clearResult(){previewGroups=[];unmultipliedParts=[];$('calcResult').textContent='Calculation result yahan aayega.';renderBoard()}function closeInput(){$('message').value=''}
+function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];previewGroups=[];palatNotes=[];selected.clear();$('message').value='';$('calcResult').textContent='Calculation result yahan aayega.';renderLedger()}}
+function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];renderLedger()}}function clearResult(){previewGroups=[];unmultipliedParts=[];palatNotes=[];$('calcResult').textContent='Calculation result yahan aayega.';renderBoard()}function closeInput(){$('message').value=''}
 function pasteText(){navigator.clipboard?.readText().then(t=>{if(t)$('message').value=t}).catch(()=>alert('Message box में long-press करके Paste करें।'))}
 function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('cleanMessage');if(!f){$('replaceStatus').textContent='Find में टेक्स्ट लिखें।';return}let c=b.value.split(f).length-1;if(!c){$('replaceStatus').textContent='यह टेक्स्ट नहीं मिला।';return}b.value=b.value.split(f).join(r);$('replaceStatus').textContent=c+' बदलाव किए गए। अगली बार नए टेक्स्ट पर फिर काम करेगा।'}
 function removeSymbols(){$('cleanMessage').value=$('cleanMessage').value.replace(/[.,/\\=*_#@%:;"'!?+–—-]/g,' ');$('replaceStatus').textContent='सिंबल हटाए गए।'}function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('calcPage')}
