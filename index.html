@@ -1,480 +1,588 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jantri Ledger</title>
-<style>
-:root{--navy:#07183f;--green:#078b2c;--blue:#087ee8;--red:#e52d3c;--bg:#edf1f5;--border:#d8e0e8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#15213a}
-header{background:var(--navy);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:bold}
-header small{font-size:14px;font-weight:normal}
-main{max-width:950px;margin:auto;padding:12px}
-button{border:0;border-radius:9px;background:var(--navy);color:#fff;padding:13px 9px;font-weight:bold;font-size:14px;cursor:pointer}
-button.green{background:var(--green)}button.blue{background:var(--blue)}button.red{background:var(--red)}button.pale{background:#e6edf5;color:#17223a}
-.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}.menu button{border-radius:26px;padding:16px 6px}
-.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
-.panel{background:white;border:1px solid var(--border);border-radius:15px;padding:16px;margin:10px 0}
-h2{font-size:22px;margin:2px 0 15px}h3{margin:12px 0 8px;font-size:17px}
-input,textarea{font:inherit;width:100%;border:1px solid #c7d0d9;border-radius:9px;padding:12px;margin:4px 0 9px}
-textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.actions button{min-height:50px}
-.actions-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.actions-2 button{min-height:46px}
-.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:9px;padding:13px;line-height:1.45;min-height:48px}
-.check{display:flex;gap:9px;align-items:center;margin:10px 0}.check input{width:20px;margin:0}
-#board{background:#c4ddfa;border:2px solid #7bb4e7;padding:7px;border-radius:4px}
-.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;min-height:0;padding:0;background:transparent;color:#101827;border:0;border-radius:0;font-size:10px}
-.tile strong{font-size:clamp(9px,2.5vw,13px);line-height:1.1;font-weight:800}
-.tile span{display:flex;align-items:center;justify-content:center;width:100%;height:24px;border:2px solid #c65b68;border-radius:9px;background:#d5e6fb;color:#21813d;font-size:10px;font-weight:bold;box-shadow:inset 0 0 2px #fff}
-.tile.selected span{background:#b5edc4;border-color:#078b2c}
-.board-extra{display:grid;grid-template-columns:32px repeat(10,minmax(0,1fr));gap:3px;align-items:center;margin-top:5px;background:#c4ddfa;padding:2px 0}
-.board-extra .tag{font-weight:900;font-size:11px;text-align:center;color:#078b2c}
-.board-extra .tag.redtag{color:#c62d42}
-.board-extra .digit{font-size:clamp(9px,2.5vw,13px);font-weight:800;text-align:center;color:#111}
-.board-extra .blank{height:25px;border:2px solid #c65b68;border-radius:8px;background:#d5e6fb;min-width:0}
-.board-entry{display:grid;grid-template-columns:1.1fr 1fr 1fr .9fr;gap:5px;align-items:end;margin-top:10px;background:#c4ddfa;padding:5px}
-.board-entry label{font-size:clamp(10px,2.7vw,14px);font-weight:bold;color:#172d9b}
-.board-entry input,.board-entry select{margin:3px 0 0;padding:6px 3px;border:2px solid #111;border-radius:0;background:#d5e6fb;min-width:0;font-size:12px}
-.board-entry button{padding:9px 3px;min-height:42px;background:#078b2c;font-size:11px}
-.hidden{display:none!important}.small{font-size:13px;color:#586579;line-height:1.45}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid #dce3e9}th{background:#f1f5f9}.total{background:#e2f5e8;color:#16833b;font-weight:bold;text-align:right;padding:13px;border-radius:9px;margin-top:8px}
-.pagebar{display:flex;align-items:center;gap:10px;margin:0 0 12px}.pagebar button{padding:10px 13px}.pagebar span{font-weight:bold}
-@media(min-width:700px){.board{gap:7px 5px}.tile span{height:34px}.board-extra .blank{height:32px}}
-@media(max-width:390px){header{padding:16px 13px;font-size:19px}.top button,.menu button{font-size:12px}.panel{padding:12px}.actions button{font-size:12px}}
-#loginScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#06183f,#123d75);display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{background:#fff;width:100%;max-width:380px;padding:26px;border-radius:18px;box-shadow:0 18px 55px #0005}
-.login-card h1{margin:0 0 8px;color:#07183f;text-align:center;font-size:27px}
-.login-card p{text-align:center;color:#657186;margin:0 0 20px}
-.login-card button{width:100%;margin-top:8px;padding:14px}
-#loginError{color:#d52232;font-weight:bold;text-align:center;min-height:22px;margin-top:10px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tom & Jerry Holo Power Widget v2.4</title>
+  <style>
+    :root {
+      --primary: #00f5ff;
+      --secondary: #a855f7;
+      --accent: #38bdf8;
+      --bat-color: #22c55e;
+      --bg-dark: #070d1a;
+      --panel-bg: rgba(13, 25, 46, 0.85);
+      --border-glow: rgba(0, 245, 255, 0.45);
+    }
+
+    body.theme-purple {
+      --primary: #c084fc;
+      --secondary: #f472b6;
+      --accent: #818cf8;
+      --bat-color: #a855f7;
+      --border-glow: rgba(192, 132, 252, 0.5);
+    }
+
+    body.theme-gold {
+      --primary: #fbbf24;
+      --secondary: #f97316;
+      --accent: #fde047;
+      --bat-color: #f59e0b;
+      --border-glow: rgba(251, 191, 36, 0.5);
+    }
+
+    body.theme-default {
+      --primary: #38bdf8;
+      --secondary: #8b5cf6;
+      --accent: #22d3ee;
+      --bat-color: #34d399;
+      --border-glow: rgba(56, 189, 248, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(rgba(0, 245, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 255, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(16, 42, 84, 0.9), #040812 75%);
+      background-size: 28px 28px, 28px 28px, 100% 100%;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(15, 34, 66, 0.95), rgba(8, 17, 34, 0.85));
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header h1 {
+      font-size: 1.75rem;
+      letter-spacing: 1px;
+      color: #e0f2fe;
+      text-shadow: 0 0 10px var(--primary), 0 0 22px var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .live-clock {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* Status Row */
+    .info-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .info-box h3 {
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .info-box p {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+
+    .info-box.right {
+      text-align: right;
+    }
+
+    /* Visual Dashboard */
+    .visual-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      align-items: end;
+      gap: 10px;
+      padding: 20px 12px;
+      border-radius: 18px;
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 0, 0, 0.4);
+      min-height: 150px;
+    }
+
+    /* Signal Bars */
+    .signal-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 75px;
+    }
+
+    .bar {
+      width: 11px;
+      border-radius: 4px 4px 2px 2px;
+      background: rgba(148, 163, 184, 0.2);
+      transition: all 0.25s ease;
+    }
+
+    .bar.active {
+      background: linear-gradient(180deg, #fff, var(--primary));
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    /* Wi-Fi SVG */
+    .wifi-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .wifi-svg {
+      width: 78px;
+      height: 70px;
+    }
+
+    .wifi-arc {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.2);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: all 0.25s ease;
+    }
+
+    .wifi-arc.active {
+      stroke: var(--secondary);
+      filter: drop-shadow(0 0 6px var(--secondary));
+    }
+
+    .wifi-dot {
+      fill: rgba(148, 163, 184, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .wifi-dot.active {
+      fill: var(--secondary);
+      filter: drop-shadow(0 0 8px var(--secondary));
+    }
+
+    /* 3D Battery */
+    .battery-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .battery-body {
+      position: relative;
+      width: 118px;
+      height: 58px;
+      border: 2.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: 0 0 14px var(--border-glow), inset 0 0 10px rgba(0, 0, 0, 0.8);
+      background: rgba(5, 12, 24, 0.9);
+      display: flex;
+      align-items: center;
+    }
+
+    .battery-body::after {
+      content: '';
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 22px;
+      background: var(--primary);
+      border-radius: 0 4px 4px 0;
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .battery-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 7px;
+      background: linear-gradient(90deg, var(--primary), var(--bat-color));
+      box-shadow: 0 0 12px var(--bat-color);
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+
+    .battery-fill.charging {
+      animation: pulseCharge 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseCharge {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.45); }
+    }
+
+    .battery-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .battery-sub {
+      font-size: 0.55rem;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+    }
+
+    .charge-status {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--bat-color);
+      text-shadow: 0 0 8px var(--bat-color);
+    }
+
+    /* Controls Card */
+    .controls-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #e2e8f0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 6px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .theme-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 9px 6px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--border-glow);
+    }
+
+    .btn.cyan { border-color: #00f5ff; color: #00f5ff; }
+    .btn.purple { border-color: #c084fc; color: #c084fc; }
+    .btn.gold { border-color: #fbbf24; color: #fbbf24; }
+    .btn.default { border-color: #94a3b8; color: #cbd5e1; }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-btn {
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border-glow);
+      color: #f8fafc;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.68rem;
+      color: #64748b;
+      letter-spacing: 1.5px;
+      margin-top: 2px;
+    }
+  </style>
 </head>
-
 <body>
-<div id="loginScreen">
-  <form class="login-card" onsubmit="return loginApp(event)">
-    <h1>KK writing OR</h1>
-    <p>Jantri Ledger Login</p>
-    <label for="loginName"><b>LOGIN</b></label>
-    <input id="loginName" type="text" value="KK" autocomplete="username" required>
-    <label for="loginPassword"><b>PASSWORD</b></label>
-    <input id="loginPassword" type="password" placeholder="Enter password" inputmode="numeric" autocomplete="current-password" required>
-    <button class="green" type="submit">LOGIN / OPEN PAGE</button>
-    <div id="loginError" role="alert"></div>
-  </form>
-</div>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="live-clock" id="liveClock">09:30</div>
+      <h1>Tom &amp; Jerry</h1>
+      <p>Holo Power Widget v2.4</p>
+    </div>
 
-<header><span>Jantri Ledger</span><small id="points">POINTS: 0</small></header>
+    <!-- Status Text -->
+    <div class="info-row">
+      <div class="info-box">
+        <h3>NETWORK SIGNAL</h3>
+        <p id="networkText">5G+ / Excellent (-65 dBm)</p>
+      </div>
+      <div class="info-box right">
+        <h3>WI-FI SPECTRUM</h3>
+        <p id="wifiText">Connected (5.0 GHz)</p>
+      </div>
+    </div>
 
-<main>
-<div id="homePage">
-  <div class="top">
-    <button onclick="navigate('morePage')">MORE / LESS</button>
-    <button class="red" onclick="deleteAll()">DELETE ALL</button>
-    <button onclick="shareData()">SEND TO</button>
+    <!-- Visual Stage -->
+    <div class="visual-stage">
+      <!-- Signal Bars -->
+      <div class="signal-widget">
+        <div class="bars" id="signalBars">
+          <div class="bar active" style="height: 22%;"></div>
+          <div class="bar active" style="height: 40%;"></div>
+          <div class="bar active" style="height: 58%;"></div>
+          <div class="bar active" style="height: 78%;"></div>
+          <div class="bar active" style="height: 100%;"></div>
+        </div>
+        <span style="font-size: 0.62rem; color: #94a3b8;">5G+</span>
+      </div>
+
+      <!-- Wi-Fi Arcs -->
+      <div class="wifi-widget">
+        <svg class="wifi-svg" viewBox="0 0 100 80">
+          <path id="arc3" class="wifi-arc active" d="M 10 30 Q 50 -5 90 30" />
+          <path id="arc2" class="wifi-arc active" d="M 22 44 Q 50 18 78 44" />
+          <path id="arc1" class="wifi-arc active" d="M 35 57 Q 50 41 65 57" />
+          <circle id="arc0" class="wifi-dot active" cx="50" cy="69" r="6" />
+        </svg>
+        <span style="font-size: 0.62rem; color: #94a3b8;">WI-FI</span>
+      </div>
+
+      <!-- Battery -->
+      <div class="battery-widget">
+        <div class="battery-body">
+          <div class="battery-fill charging" id="batteryFill"></div>
+          <div class="battery-text">
+            <span id="batteryPercent">50%</span>
+            <span class="battery-sub">HOLO CELL</span>
+          </div>
+        </div>
+        <div class="charge-status" id="chargeStatus">CHARGING ⚡ / 3.92V</div>
+      </div>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="controls-card">
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>BATTERY LEVEL</span>
+          <span id="batLabel">50%</span>
+        </div>
+        <input type="range" id="batSlider" min="0" max="100" value="50" />
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>NETWORK SIGNAL</span>
+          <span id="netLabel">5/5 Bars</span>
+        </div>
+        <input type="range" id="netSlider" min="0" max="5" value="5" />
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>WI-FI STRENGTH</span>
+          <span id="wifiLabel">4/4 Arcs</span>
+        </div>
+        <input type="range" id="wifiSlider" min="0" max="4" value="4" />
+      </div>
+
+      <div class="theme-buttons">
+        <button class="btn cyan" onclick="setTheme('')">Neon Cyan</button>
+        <button class="btn purple" onclick="setTheme('theme-purple')">Holo Purple</button>
+        <button class="btn gold" onclick="setTheme('theme-gold')">Cyber Gold</button>
+        <button class="btn default" onclick="setTheme('theme-default')">Default</button>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn action-btn" onclick="syncDeviceBattery()">🔄 Sync Device Battery</button>
+        <button class="btn action-btn" onclick="toggleCharge()">⚡ Toggle Charge</button>
+      </div>
+    </div>
+
+    <div class="footer">TOM &amp; JERRY HOLO POWER WIDGET APP v2.4</div>
   </div>
-  <div class="menu">
-    <button onclick="navigate('boardPage')">▦ JANTRI BOARD</button>
-    <button onclick="navigate('finalPage')">☷ FINAL JANTRI</button>
-    <button onclick="navigate('rangePage')">⇄ FROM–TO</button>
-    <button onclick="navigate('messagePage')">▤ MESSAGE COPY</button>
-    <button onclick="navigate('calcPage')">▦ CALCULATED / TOTAL</button>
-    <button onclick="navigate('jodiPage')">↗ JODI PASTE</button>
-    <button onclick="navigate('ledgerPage')">☷ CURRENT LEDGER</button>
-    <button onclick="navigate('liveCalcPage')">🧮 LIVE CALCULATOR</button>
-    <button onclick="navigate('morePage')">⋯ MORE OPTIONS</button>
-    <button onclick="navigate('passPage')">🔒 PASSCODE</button>
-    <button onclick="navigate('helpPage')">? HELP</button>
-  </div>
-  <div class="panel">
-    <h2>Welcome to Jantri Ledger</h2>
-    <p>हर सुविधा का अलग पेज है। नीचे किसी बटन को दबाकर उसका पेज खोलें। Calculation के बाद नंबर और वैल्यू Jantri Board के preview में दिखेंगे; ADD TO LEDGER + UPDATE BOARD दबाने पर सेव होंगे।</p>
-    <button class="green" style="width:100%" onclick="navigate('calcPage')">OPEN CALCULATOR</button>
-  </div>
-  <div class="panel" id="featureGuide">
-    <h2>इसमें अलग-अलग पेज हैं</h2>
-    <ul style="padding-left:22px;line-height:1.65;margin-bottom:12px">
-      <li><b>JANTRI BOARD:</b> 001–100 नंबर और उनकी वैल्यू।</li>
-      <li><b>FINAL JANTRI:</b> नंबरों की कुल वैल्यू और Grand Total।</li>
-      <li><b>CALCULATED / TOTAL:</b> मैसेज कैलकुलेशन, रिज़ल्ट और Add to Ledger।</li>
-      <li><b>CURRENT LEDGER:</b> नंबर जोड़ना और हटाना।</li>
-      <li><b>LIVE CALCULATOR:</b> सामान्य गणित (+, -, *, /, कोष्ठक) की तुरंत गणना।</li>
-      <li><b>MESSAGE COPY:</b> Find &amp; Replace और कॉपी। Find &amp; Replace बार-बार चलाया जा सकता है।</li>
-      <li><b>JODI PASTE:</b> नंबर और पॉइंट जोड़ना।</li>
-      <li><b>FROM–TO:</b> नंबरों की रेंज बनाना।</li>
-      <li><b>PASSCODE, HELP, MORE / LESS, DELETE ALL और SEND TO:</b> अतिरिक्त सुविधाएँ।</li>
-      <li><b>WP, INTO, INTU, PALT, PALAT, PLT और PLAT:</b> गणना में शामिल हैं। <code>111 2222 (10</code> में एक जैसे अंकों वाले नंबरों को एक ही गिना जाता है (<code>11 22(10=2×10=20</code>)।</li>
-    </ul>
-    <p class="small">कैलकुलेशन के बाद <b>ADD TO LEDGER + UPDATE BOARD</b> दबाएँ। इससे वैल्यू Ledger में सेव होगी और Jantri Board अपडेट होगा।</p>
-    <p class="small"><b>GitHub पर लगाने के लिए:</b> यह HTML फ़ाइल डाउनलोड करें और अपनी वेबसाइट की पुरानी HTML फ़ाइल की जगह इसे अपलोड करें।</p>
-  </div>
-</div>
 
-<section class="page panel hidden" id="calcPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
-  <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="111 2222 (10
-38-06-88-56-95-99-90-18-100(100 palat 50
-13 31 into 110"></textarea>
-  <div class="actions">
-    <button class="green" onclick="pasteText()">PASTE</button>
-    <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
-    <button class="red" onclick="closeInput()">CLOSE</button>
-  </div>
-  <p class="hint">नियम: ब्रैकेट से पहले एक जैसे अंकों वाले नंबर (जैसे <code>111</code>, <code>2222</code>) को एक ही काउंट किया जाएगा (<code>11 22(10=2×10=20</code>)। <b>(100 palat/palt/plt 50</b> होने पर सीधे नंबर और पलट की गुणा अलग होगी।</p>
-  <h3>Calculation Result</h3>
-  <div class="result" id="calcResult">Calculation result yahan aayega.</div>
-  <div class="actions">
-    <button class="green" onclick="copyResult()">COPY RESULT</button>
-    <button class="green" onclick="addToLedger()">ADD TO LEDGER + UPDATE BOARD</button>
-    <button class="red" onclick="clearResult()">CLEAR</button>
-  </div>
-</section>
+  <script>
+    const batSlider = document.getElementById('batSlider');
+    const netSlider = document.getElementById('netSlider');
+    const wifiSlider = document.getElementById('wifiSlider');
 
-<!-- LIVE CALCULATOR पेज -->
-<section class="page panel hidden" id="liveCalcPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>LIVE CALCULATOR</span></div>
-  <h2>Live Calculator — सामान्य गणित</h2>
-  <p class="small">सामान्य गणित लिखें। उदाहरण: (100 + 70) * 3 या 50 + 40 + 30</p>
-  <textarea id="liveExpression" placeholder="अपना गणित यहाँ लिखें..." oninput="calculateLive()"></textarea>
-  <div class="actions-2">
-    <button class="blue" onclick="calculateLive()">CALCULATE</button>
-    <button class="pale" onclick="clearLiveCalc()">CLEAR</button>
-  </div>
-  <h3>Calculation Result</h3>
-  <div id="liveResult" class="result" aria-live="polite">परिणाम अपने-आप यहाँ दिखाई देगा।</div>
-  <p class="small">+ जोड़, - घटाव, * गुणा, / भाग और ( ) कोष्ठक इस्तेमाल करें।</p>
-</section>
+    const batLabel = document.getElementById('batLabel');
+    const netLabel = document.getElementById('netLabel');
+    const wifiLabel = document.getElementById('wifiLabel');
 
-<section class="page panel hidden" id="boardPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>JANTRI BOARD</span></div>
-  <h2>Jantri Board — Number / Value</h2>
-  <p>Calculation Result से preview value अपने-आप दिखेगी। Ledger में सेव की गई वैल्यू भी जुड़ती है।</p>
-  <div class="row">
-    <input id="boardFrom" type="number" value="1" min="0" max="999">
-    <input id="boardTo" type="number" value="100" min="1" max="999">
-  </div>
-  <div class="actions">
-    <button class="green" onclick="renderBoard()">CREATE BOARD</button>
-    <button class="green" onclick="selectAll()">SELECT ALL</button>
-    <button class="pale" onclick="unselectAll()">UNSELECT</button>
-  </div>
-  <div id="board" class="board"></div>
-  <div class="board-extra"><div class="tag">A.H.</div><div class="digit">1</div><div class="digit">2</div><div class="digit">3</div><div class="digit">4</div><div class="digit">5</div><div class="digit">6</div><div class="digit">7</div><div class="digit">8</div><div class="digit">9</div><div class="digit">0</div></div>
-  <div class="board-extra"><div class="tag">H.</div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div></div>
-  <div class="board-extra"><div class="tag redtag">B.H.</div><div class="digit">1</div><div class="digit">2</div><div class="digit">3</div><div class="digit">4</div><div class="digit">5</div><div class="digit">6</div><div class="digit">7</div><div class="digit">8</div><div class="digit">9</div><div class="digit">0</div></div>
-  <div class="board-extra"><div class="tag redtag">H.</div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div></div>
-  <div class="board-entry">
-    <label>Hruf-Type<select id="boardHruf"><option>A.H.</option><option>B.H.</option></select></label>
-    <label>Number<input id="boardNumber" placeholder="Number"></label>
-    <label>Amount<input id="boardAmount" type="number" placeholder="Amount"></label>
-    <button onclick="boardDone()">DONE</button>
-  </div>
-</section>
+    const batteryFill = document.getElementById('batteryFill');
+    const batteryPercent = document.getElementById('batteryPercent');
+    const chargeStatus = document.getElementById('chargeStatus');
+    const networkText = document.getElementById('networkText');
+    const wifiText = document.getElementById('wifiText');
+    const bars = document.querySelectorAll('#signalBars .bar');
 
-<section class="page panel hidden" id="finalPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>FINAL JANTRI</span></div>
-  <h2>Final Jantri</h2>
-  <div id="finalText" class="result">अभी कोई डेटा नहीं।</div>
-  <h3>GRAND TOTAL: <span id="grandTotal">0</span></h3>
-  <div class="actions">
-    <button class="blue" onclick="downloadCSV()">CSV DOWNLOAD</button>
-    <button class="blue" onclick="shareData()">SHARE</button>
-    <button onclick="navigate('ledgerPage')">CURRENT LEDGER</button>
-  </div>
-</section>
+    let isCharging = true;
 
-<section class="page panel hidden" id="ledgerPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CURRENT LEDGER</span></div>
-  <h2>Current Ledger</h2>
-  <div class="row">
-    <input id="manualNumber" placeholder="Number / Jodi">
-    <input id="manualValue" type="number" placeholder="Points">
-  </div>
-  <button class="green" style="width:100%" onclick="manualAdd()">ADD</button>
-  <table>
-    <thead><tr><th>No.</th><th>Number</th><th>Points</th><th>Action</th></tr></thead>
-    <tbody id="ledgerRows"></tbody>
-  </table>
-  <div class="total">Total Points: <span id="ledgerTotal">0</span></div>
-</section>
+    function updateBattery(val) {
+      val = Math.max(0, Math.min(100, Number(val)));
+      batSlider.value = val;
+      batLabel.textContent = val + '%';
+      batteryPercent.textContent = val + '%';
+      batteryFill.style.width = val + '%';
 
-<section class="page panel hidden" id="rangePage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>FROM–TO</span></div>
-  <h2>From–To Number Range</h2>
-  <div class="row">
-    <input id="rangeFrom" type="number" placeholder="From">
-    <input id="rangeTo" type="number" placeholder="To">
-  </div>
-  <button class="blue" style="width:100%" onclick="makeRange()">CREATE RANGE</button>
-  <div id="rangeResult" class="result"></div>
-</section>
+      const voltage = (3.3 + (val / 100) * 1.1).toFixed(2);
+      chargeStatus.textContent = isCharging
+        ? `CHARGING ⚡ / ${voltage}V`
+        : `DISCHARGING / ${voltage}V`;
+      batteryFill.classList.toggle('charging', isCharging);
+    }
 
-<section class="page panel hidden" id="messagePage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>MESSAGE COPY</span></div>
-  <h2>Find & Replace / Message Copy</h2>
-  <input id="findText" placeholder="Find: पुराना टेक्स्ट">
-  <input id="replaceText" placeholder="Replace: नया टेक्स्ट">
-  <div class="actions">
-    <button class="blue" onclick="findReplace()">FIND & REPLACE</button>
-    <button class="blue" onclick="removeSymbols()">REMOVE SYMBOLS</button>
-    <button class="green" onclick="useInCalculator()">USE IN CALCULATOR</button>
-  </div>
-  <textarea id="cleanMessage" placeholder="यहाँ मैसेज पेस्ट करें। Find & Replace बार-बार चला सकते हैं।"></textarea>
-  <button class="green" style="width:100%" onclick="copyClean()">COPY MESSAGE</button>
-  <div id="replaceStatus" class="result">Find & Replace का टेक्स्ट यहाँ दिखेगा।</div>
-</section>
+    function updateNetwork(val) {
+      val = Number(val);
+      netLabel.textContent = `${val}/5 Bars`;
+      bars.forEach((bar, i) => {
+        bar.classList.toggle('active', i < val);
+      });
+      const dbm = -115 + val * 10;
+      const quality = val >= 4 ? 'Excellent' : val >= 2 ? 'Good' : val === 1 ? 'Weak' : 'No Signal';
+      networkText.textContent = val > 0 ? `5G+ / ${quality} (${dbm} dBm)` : 'Offline / No Service';
+    }
 
-<section class="page panel hidden" id="jodiPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>JODI PASTE</span></div>
-  <h2>Jodi Paste</h2>
-  <textarea id="jodiInput" placeholder="98 89 70 07"></textarea>
-  <input id="jodiValue" type="number" value="10" placeholder="प्रति नंबर वैल्यू">
-  <button class="green" style="width:100%" onclick="addJodi()">ADD JODI TO LEDGER</button>
-</section>
+    function updateWifi(val) {
+      val = Number(val);
+      wifiLabel.textContent = `${val}/4 Arcs`;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`arc${i}`).classList.toggle('active', i < val);
+      }
+      wifiText.textContent = val > 0 ? 'Connected (5.0 GHz)' : 'Disconnected';
+    }
 
-<section class="page panel hidden" id="morePage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>MORE OPTIONS</span></div>
-  <h2>More Options</h2>
-  <button class="blue" style="width:100%;margin:4px 0" onclick="navigate('ledgerPage')">CURRENT LEDGER</button>
-  <button class="blue" style="width:100%;margin:4px 0" onclick="navigate('liveCalcPage')">LIVE CALCULATOR</button>
-  <button class="blue" style="width:100%;margin:4px 0" onclick="downloadCSV()">DOWNLOAD CSV</button>
-  <button class="red" style="width:100%;margin:4px 0" onclick="clearLedger()">CLEAR CURRENT LEDGER</button>
-</section>
+    function setTheme(themeClass) {
+      document.body.className = themeClass;
+    }
 
-<section class="page panel hidden" id="passPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>PASSCODE</span></div>
-  <h2>Change Passcode</h2>
-  <input id="newPass" type="password" placeholder="नया पासकोड">
-  <button class="blue" style="width:100%" onclick="savePass()">SAVE PASSCODE</button>
-  <div id="passStatus" class="result"></div>
-  <p class="small">यह सरल पासकोड केवल इस पेज के खुले रहने तक रखा जाता है।</p>
-</section>
+    function toggleCharge() {
+      isCharging = !isCharging;
+      updateBattery(batSlider.value);
+    }
 
-<section class="page panel hidden" id="helpPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>HELP</span></div>
-  <h2>Help / इस्तेमाल कैसे करें</h2>
-  <ol style="padding-left:22px;line-height:1.7">
-    <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li>SUBMIT / CALCULATE दबाकर Calculation Result और Grand Total देखें।</li>
-    <li><code>111 2222 (10</code> जैसे इनपुट में एक जैसे अंकों वाले नंबर को एक ही काउंट करके <code>11 22(10=2×10=20</code> दिखाया जाता है।</li>
-    <li><code>38-06-88-56-95-99-90-18-100(100 palat 50</code> (या <code>palt</code> / <code>plt</code>) में सीधे नंबर और पलट की गुणा अलग-अलग होती है।</li>
-    <li>ADD TO LEDGER + UPDATE BOARD दबाने पर नंबर और पॉइंट Ledger में सेव होंगे और Board अपडेट होगा।</li>
-    <li>LIVE CALCULATOR में आप सामान्य जोड़, घटाव, गुणा और भाग कर सकते हैं।</li>
-    <li>CURRENT LEDGER में नंबर जोड़ें या हटाएँ। FINAL JANTRI में नंबरों की कुल वैल्यू और Grand Total देखें।</li>
-  </ol>
-</section>
-</main>
+    async function syncDeviceBattery() {
+      if ('getBattery' in navigator) {
+        try {
+          const battery = await navigator.getBattery();
+          isCharging = battery.charging;
+          updateBattery(Math.round(battery.level * 100));
+        } catch (err) {
+          alert('Battery sync permission denied or unavailable.');
+        }
+      } else {
+        alert('Aapke browser mein real Battery API supported nahi hai (Chrome on Android use karein).');
+      }
+    }
 
-<script>
-let currentPage='homePage',historyPages=[],previewGroups=[],parseErrors=[],unmultipliedParts=[],palatNotes=[],ledger=[],selected=new Set(),passcode='';
-function loginApp(event){event.preventDefault();const name=$('loginName').value.trim().toLowerCase();const password=$('loginPassword').value;if(name==='kk'&&password==='8946'){$('loginScreen').classList.add('hidden');$('loginPassword').value='';$('loginError').textContent='';return false}$('loginError').textContent='Login या password गलत है।';$('loginPassword').value='';return false}
-const $=id=>document.getElementById(id);
-function navigate(id){if(currentPage!==id)historyPages.push(currentPage);$('homePage').classList.add('hidden');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');currentPage=id;window.scrollTo(0,0)}
-function goBack(){let prev=historyPages.pop()||'homePage';$('homePage').classList.toggle('hidden',prev!=='homePage');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));if(prev!=='homePage')$(prev).classList.remove('hidden');currentPage=prev;window.scrollTo(0,0)}
-function keyNum(n){return String(n).padStart(3,'0')}function nums(s){return s.match(/\d+/g)||[]}
+    function updateClock() {
+      const now = new Date();
+      const hrs = String(now.getHours()).padStart(2, '0');
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('liveClock').textContent = `${hrs}:${mins}`;
+    }
 
-function normalizeRepeatedDigits(ns){
- let out=[];
- ns.forEach(n=>{
-  if(n.length>=2 && new Set(n.split('')).size===1){
-   let collapsed=n[0]+n[0];
-   if(!out.includes(collapsed))out.push(collapsed);
-  }else{
-   out.push(n);
-  }
- });
- return out;
-}
+    batSlider.addEventListener('input', (e) => updateBattery(e.target.value));
+    netSlider.addEventListener('input', (e) => updateNetwork(e.target.value));
+    wifiSlider.addEventListener('input', (e) => updateWifi(e.target.value));
 
-function getPalatNumbers(ns){
- let out=[],skippedThreeDigit=[];
- ns.forEach(n=>{
-  if(n.length>2){
-   if(!skippedThreeDigit.includes(n))skippedThreeDigit.push(n);
-   return;
-  }
-  if(n.length===2){
-   let rev=n[1]+n[0];
-   if(rev!==n && !out.includes(rev))out.push(rev);
-  }
- });
- return {numbers:out,skippedThreeDigit};
-}
-
-function parseLine(line,wpMode){
- let groups=[],occupied=[],m;
-
- // 0a. Bracket Palat Rule: 38-06-88-56-95-99-90-18-100(100 palat/palt/plt/plat 50
- const pBracket=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plt|plat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
- while((m=pBracket.exec(line))!==null){
-  let ns=normalizeRepeatedDigits(nums(m[1]));
-  if(!ns.length)continue;
-  let vMain=Number(m[2]), vPalat=Number(m[3]);
-  let palatInfo=getPalatNumbers(ns);
-  groups.push({numbers:ns,value:vMain,label:ns.join(' ')+'='+ns.length+'×'+vMain+'='+(ns.length*vMain)});
-  if(palatInfo.skippedThreeDigit.length){
-   palatNotes.push('NOTE: 3-digit numbers skipped in palat: '+palatInfo.skippedThreeDigit.join(', '));
-  }
-  if(palatInfo.numbers.length && vPalat>0){
-   groups.push({numbers:palatInfo.numbers,value:vPalat,label:palatInfo.numbers.join(' ')+'='+palatInfo.numbers.length+'×'+vPalat+'='+(palatInfo.numbers.length*vPalat)});
-  }
-  occupied.push([m.index,pBracket.lastIndex]);
- }
-
- // 0b. Split Palat Rule: 38-06-88-56-95-99-90-18-100---×100 palat/palt/plt/plat 50
- const pSplit=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*[-–—_=]*\s*[×x*]\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plt|plat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/gi;
- while((m=pSplit.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index<b && pSplit.lastIndex>a))continue;
-  let ns=normalizeRepeatedDigits(nums(m[1]));
-  if(!ns.length)continue;
-  let vMain=Number(m[2]), vPalat=Number(m[3]);
-  let palatInfo=getPalatNumbers(ns);
-  groups.push({numbers:ns,value:vMain,label:ns.join(' ')+'='+ns.length+'×'+vMain+'='+(ns.length*vMain)});
-  if(palatInfo.skippedThreeDigit.length){
-   palatNotes.push('NOTE: 3-digit numbers skipped in palat: '+palatInfo.skippedThreeDigit.join(', '));
-  }
-  if(palatInfo.numbers.length && vPalat>0){
-   groups.push({numbers:palatInfo.numbers,value:vPalat,label:palatInfo.numbers.join(' ')+'='+palatInfo.numbers.length+'×'+vPalat+'='+(palatInfo.numbers.length*vPalat)});
-  }
-  occupied.push([m.index,pSplit.lastIndex]);
- }
-
- // 1. Special Rule: Numbers(Val1 intu/into palt/plt/plat/palat Val2) -> Val1 + Val2 plus hokar multiply honge
- const ipr=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(?:intu|into)\s*(?:palt|plt|plat|palat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
- while((m=ipr.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index<b && ipr.lastIndex>a))continue;
-  let ns=normalizeRepeatedDigits(nums(m[1]));
-  if(!ns.length)continue;
-  let v1=Number(m[2]), v2=Number(m[3]);
-  let combinedVal = Number((v1 + v2).toFixed(8));
-  if(ns.length===1 && ns[0].length!==2){
-   parseErrors.push('Error: '+m[0].trim()+' — नंबर में कम से कम 2 अंक होने चाहिए।');
-   occupied.push([m.index,ipr.lastIndex]);
-   continue;
-  }
-  groups.push({numbers:ns,value:combinedVal,rawText:m[0].trim(),isPlatPair:true});
-  occupied.push([m.index,ipr.lastIndex]);
- }
-
- // 2. Standard Bracket Format: 111 2222 (10 or 23,45,67(10) or (10wp)
- const br=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(wp|write|joda\s*cut|jodacut|jc)?/gi;
- while((m=br.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index<b && br.lastIndex>a))continue;
-  let rawNs=nums(m[1]);if(!rawNs.length)continue;
-  let v=Number(m[2]),mode=(m[3]||'').toLowerCase().replace(/\s+/g,'');
-  let ns=normalizeRepeatedDigits(rawNs);
-  if(rawNs.length===1 && rawNs[0].length>2 && new Set(rawNs[0].split('')).size>1){
-   const digits=rawNs[0].split(''),generated=[];
-   for(const a of digits)for(const b of digits){if(mode==='write'||mode==='jodacut'||mode==='jc'){if(a===b)continue;}generated.push(a+b)}
-   ns=generated;
-  }else if(ns.length===1 && ns[0].length!==2){
-   parseErrors.push('Error: '+m[0].trim()+' — नंबर में कम से कम 2 अंक होने चाहिए।');
-   continue;
-  }
-  if(mode==='wp'){
-   let original=new Set(ns),generated=[];
-   ns.forEach(n=>{if(!generated.includes(n))generated.push(n);if(n.length===2){let rev=n[1]+n[0];if(!original.has(rev)&&!generated.includes(rev))generated.push(rev)}});ns=generated;
-  }
-  let label=(rawNs.length>1 && rawNs.some((x,i)=>x!==ns[i])) ? (ns.join(' ')+'('+v+'='+ns.length+'×'+v+'='+(ns.length*v)+')') : null;
-  groups.push({numbers:ns,value:v,label});occupied.push([m.index,br.lastIndex]);
- }
-
- // 3. INTO / INTU with optional PALT / PLAT / PLT / PALAT: 14 35 25 12 into 30 plat 30 or 13 31 into 110
- const ir=/\b(?:into|intu)\b/gi;
- while((m=ir.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index<b && ir.lastIndex>a))continue;
-  let pos=m.index,end=ir.lastIndex,left=line.slice(0,pos),right=line.slice(end),ns=[],v=null,start=pos,finish=end,isPlatPair=false;
-  let lm=left.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*[:=,;-]*\s*$/);
-  let rmPlat=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/i);
-  let rm=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/);
-
-  if(lm && rmPlat){
-   ns=normalizeRepeatedDigits(nums(lm[1]));
-   let v1=Number(rmPlat[1]), v2=Number(rmPlat[2]);
-   v=Number((v1+v2).toFixed(8));
-   isPlatPair=true;
-   start=pos-lm[0].length;
-   finish=end+rmPlat[0].length;
-  }else if(lm && rm){
-   ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length;
-  }else if(rm){
-   v=Number(rm[1]);let tail=right.slice(rm[0].length),nm=tail.match(/^\s*[:=,;.-]*\s*((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)/);if(nm){ns=normalizeRepeatedDigits(nums(nm[1]));finish=end+rm[0].length+nm[0].length}
-  }else{
-   let vm=left.match(/(\d+(?:\.\d+)?)\s*[:=,;-]*\s*$/);if(vm){v=Number(vm[1]);let bef=left.slice(0,vm.index),nm=bef.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*$/);if(nm){ns=normalizeRepeatedDigits(nums(nm[1]));start=nm.index}}
-  }
-  if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
-   if(ns.length===1 && ns[0].length!==2){parseErrors.push('Error: '+line.slice(Math.max(0,start),Math.min(line.length,finish)).trim()+' — '+ns[0]+' एक ही नंबर है; 2 अंकों वाला नंबर या अलग-अलग नंबर लिखें।');continue}
-   occupied.push([start,finish]);groups.push({numbers:ns,value:v,rawText:line.slice(Math.max(0,start),Math.min(line.length,finish)).trim(),isPlatPair});
-  }
- }
-
- let chars=line.split('');
- occupied.forEach(([a,b])=>{for(let i=Math.max(0,a);i<Math.min(chars.length,b);i++)chars[i]=' '});
- let remainder=chars.join('').replace(/[()[\]{}.,;:|/\\\-_=+*#]+/g,' ').replace(/\s+/g,' ').trim();
- if(remainder)unmultipliedParts.push(remainder);
- return groups
-}
-
-function calculate(){
- previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
- $('message').value.split(/\n/).forEach(l=>previewGroups.push(...parseLine(l,false)));
- let total=0,lines=[];
- previewGroups.forEach(g=>{
-  let t=g.numbers.length*g.value;
-  total+=t;
-  if(g.label){
-   lines.push(g.label);
-  }else if(g.isPlatPair && g.rawText){
-   lines.push(g.rawText+' = '+g.numbers.length+'×'+g.value+'='+t);
-  }else{
-   lines.push(g.numbers.join(' ')+' = '+g.numbers.length+'×'+g.value+'='+t);
-  }
- });
- if(palatNotes.length){lines.push('\nPALAT NOTES:',...palatNotes)}
- if(unmultipliedParts.length){lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');unmultipliedParts.forEach((x,i)=>lines.push((i+1)+'. '+x))}
- if(parseErrors.length)lines.push('\nERRORS:',...parseErrors);
- lines.push('--------------------','GROUPS = '+previewGroups.length,'GRAND TOTAL = '+total);
- $('calcResult').textContent=lines.join('\n');renderBoard()
-}
-function addToLedger(){if(!previewGroups.length)calculate();if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}previewGroups.forEach(g=>g.numbers.forEach(n=>ledger.push({number:keyNum(n),value:g.value})));previewGroups=[];palatNotes=[];renderLedger();renderBoard();navigate('boardPage')}
-function totals(preview=true){let o={};ledger.forEach(x=>o[x.number]=(o[x.number]||0)+x.value);if(preview)previewGroups.forEach(g=>g.numbers.forEach(n=>{let k=keyNum(n);o[k]=(o[k]||0)+g.value}));return o}
-function renderBoard(){let a=Number($('boardFrom').value)||1,b=Number($('boardTo').value)||100;if(a<0||b<a||b>999||b-a>500){a=1;b=100}let vals=totals(true);$('board').innerHTML='';for(let i=a;i<=b;i++){let n=keyNum(i),el=document.createElement('button');el.className='tile'+(selected.has(n)?' selected':'');el.innerHTML='<strong>'+n+'</strong><span>'+(vals[n]||'')+'</span>';el.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderBoard()};$('board').appendChild(el)}$('points').textContent='POINTS: '+ledger.reduce((s,x)=>s+x.value,0)}
-function boardDone(){let n=$('boardNumber').value.trim(),v=Number($('boardAmount').value);if(!n||!Number.isFinite(v)||v<=0){alert('Number और Amount भरें।');return}ledger.push({number:keyNum(n),value:v});$('boardNumber').value='';$('boardAmount').value='';renderBoard();alert('Board और Ledger अपडेट हो गए।')}
-function selectAll(){for(let i=Number($('boardFrom').value)||1;i<=(Number($('boardTo').value)||100);i++)selected.add(keyNum(i));renderBoard()}function unselectAll(){selected.clear();renderBoard()}
-function renderLedger(){$('ledgerRows').innerHTML=ledger.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.number+'</td><td>'+x.value+'</td><td><button class="red" style="padding:6px" onclick="removeRow('+i+')">DELETE</button></td></tr>').join('');let sum=ledger.reduce((s,x)=>s+x.value,0);$('ledgerTotal').textContent=sum;$('grandTotal').textContent=sum;let o=totals(false);$('finalText').textContent=Object.keys(o).sort().map(n=>n+' = '+o[n]).join('\n')||'अभी कोई डेटा नहीं।';$('points').textContent='POINTS: '+sum;renderBoard()}
-function removeRow(i){ledger.splice(i,1);renderLedger()}function manualAdd(){let ns=nums($('manualNumber').value),v=Number($('manualValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और पॉइंट भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));$('manualNumber').value='';$('manualValue').value='';renderLedger()}
-function addJodi(){let ns=nums($('jodiInput').value),v=Number($('jodiValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और वैल्यू भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));renderLedger();navigate('ledgerPage')}
-function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];previewGroups=[];palatNotes=[];selected.clear();$('message').value='';$('calcResult').textContent='Calculation result yahan aayega.';renderLedger()}}
-function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];renderLedger()}}function clearResult(){previewGroups=[];unmultipliedParts=[];palatNotes=[];$('calcResult').textContent='Calculation result yahan aayega.';renderBoard()}function closeInput(){$('message').value=''}
-function pasteText(){navigator.clipboard?.readText().then(t=>{if(t)$('message').value=t}).catch(()=>alert('Message box में long-press करके Paste करें।'))}
-function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('cleanMessage');if(!f){$('replaceStatus').textContent='Find में टेक्स्ट लिखें।';return}let c=b.value.split(f).length-1;if(!c){$('replaceStatus').textContent='यह टेक्स्ट नहीं मिला।';return}b.value=b.value.split(f).join(r);$('replaceStatus').textContent=c+' बदलाव किए गए। अगली बार नए टेक्स्ट पर फिर काम करेगा।'}
-function removeSymbols(){$('cleanMessage').value=$('cleanMessage').value.replace(/[.,/\\=*_#@%:;"'!?+–—-]/g,' ');$('replaceStatus').textContent='सिंबल हटाए गए।'}function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('calcPage')}
-async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessage').value);$('replaceStatus').textContent='मैसेज कॉपी हो गया।'}catch(e){$('cleanMessage').select();document.execCommand('copy')}}async function copyResult(){try{await navigator.clipboard.writeText($('calcResult').textContent);alert('Result कॉपी हो गया।')}catch(e){alert('Result को चुनकर कॉपी करें।')}}
-function makeRange(){let a=Number($('rangeFrom').value),b=Number($('rangeTo').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>999){alert('सही From–To भरें।');return}$('rangeResult').textContent=Array.from({length:b-a+1},(_,i)=>keyNum(a+i)).join(', ')}
-function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
-async function shareData(){let text=$('finalText').textContent+'\nGRAND TOTAL: '+$('grandTotal').textContent;if(navigator.share){try{await navigator.share({title:'Jantri Ledger',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('डेटा कॉपी हो गया।')}catch(e){alert(text)}}}
-function savePass(){if(!$('newPass').value){$('passStatus').textContent='पासकोड लिखें।';return}passcode=$('newPass').value;$('newPass').value='';$('passStatus').textContent='पासकोड इस पेज के खुले रहने तक सेट है।'}
-
-// Live Calculator के फ़ंक्शंस
-function calculateLive(){
-  const raw=$('liveExpression').value.trim(),out=$('liveResult');
-  if(!raw){out.textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';return;}
-  if(!/^[0-9+\-*/().%\s]+$/.test(raw)){out.textContent='केवल अंक और सामान्य गणितीय चिन्ह इस्तेमाल करें।';return;}
-  try{
-    const n=Function('"use strict";return ('+raw+')')();
-    if(typeof n!=='number'||!Number.isFinite(n))throw 0;
-    out.textContent='Expression: '+raw+'\nResult: '+Number(n.toFixed(8)).toString();
-  }catch(e){
-    out.textContent='गणना सही नहीं है। एक्सप्रेशन जाँचें।';
-  }
-}
-function clearLiveCalc(){
-  $('liveExpression').value='';
-  $('liveResult').textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';
-}
-
-renderLedger();
-</script>
+    updateClock();
+    setInterval(updateClock, 10000);
+    updateBattery(50);
+    updateNetwork(5);
+    updateWifi(4);
+  </script>
 </body>
 </html>
