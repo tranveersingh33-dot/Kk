@@ -2,8 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tom & Jerry Holo Power Widget v2.4</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  
+  <!-- Phone App / Fullscreen Mode Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070d1a" />
+  <meta name="application-name" content="Holo Power" />
+  
+  <!-- Built-in Web App Manifest for Phone Install -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Tom & Jerry Holo Power","short_name":"Holo Power","start_url":".","display":"standalone","background_color":"#070d1a","theme_color":"#00f5ff","orientation":"portrait"}' />
+
+  <title>Tom & Jerry Holo Power App v2.5</title>
   <style>
     :root {
       --primary: #00f5ff;
@@ -43,6 +54,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
@@ -58,7 +70,7 @@
       display: flex;
       justify-content: center;
       padding: 16px;
-      transition: all 0.3s ease;
+      user-select: none;
     }
 
     .app-container {
@@ -66,23 +78,42 @@
       max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
+    }
+
+    /* Fake Phone Status Bar */
+    .phone-statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(5, 12, 24, 0.7);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--primary);
     }
 
     /* Header */
     .header {
       text-align: center;
-      padding: 18px 14px;
+      padding: 16px 14px;
       border-radius: 18px;
       background: linear-gradient(180deg, rgba(15, 34, 66, 0.95), rgba(8, 17, 34, 0.85));
       border: 1px solid var(--border-glow);
       box-shadow: 0 0 22px rgba(0, 245, 255, 0.15);
-      position: relative;
-      overflow: hidden;
     }
 
     .header h1 {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       letter-spacing: 1px;
       color: #e0f2fe;
       text-shadow: 0 0 10px var(--primary), 0 0 22px var(--primary);
@@ -90,19 +121,10 @@
     }
 
     .header p {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       letter-spacing: 2px;
       color: var(--primary);
       text-transform: uppercase;
-    }
-
-    .live-clock {
-      position: absolute;
-      top: 10px;
-      right: 12px;
-      font-size: 0.75rem;
-      color: #94a3b8;
-      font-weight: 600;
     }
 
     /* Status Row */
@@ -114,14 +136,14 @@
     }
 
     .info-box h3 {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       letter-spacing: 1px;
       color: var(--primary);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .info-box p {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: #cbd5e1;
     }
 
@@ -139,7 +161,7 @@
       border-radius: 18px;
       background: var(--panel-bg);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 0, 0, 0.4);
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.6);
       min-height: 150px;
     }
 
@@ -294,7 +316,11 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
+    }
+
+    .controls-card.hidden {
+      display: none;
     }
 
     .slider-group {
@@ -306,9 +332,8 @@
     .slider-label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      letter-spacing: 0.5px;
       color: #e2e8f0;
     }
 
@@ -320,7 +345,6 @@
       border-radius: 6px;
       background: #1e293b;
       outline: none;
-      cursor: pointer;
     }
 
     input[type="range"]::-webkit-slider-thumb {
@@ -332,10 +356,8 @@
       background: var(--primary);
       box-shadow: 0 0 10px var(--primary);
       border: 2px solid #fff;
-      cursor: pointer;
     }
 
-    /* Buttons */
     .theme-buttons {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -349,17 +371,9 @@
       color: #e2e8f0;
       font-size: 0.65rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
       border: 1px solid rgba(148, 163, 184, 0.35);
       cursor: pointer;
-      transition: all 0.2s ease;
       text-transform: uppercase;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--primary);
-      box-shadow: 0 0 10px var(--border-glow);
     }
 
     .btn.cyan { border-color: #00f5ff; color: #00f5ff; }
@@ -370,7 +384,7 @@
     .action-buttons {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .action-btn {
@@ -387,17 +401,25 @@
       font-size: 0.68rem;
       color: #64748b;
       letter-spacing: 1.5px;
-      margin-top: 2px;
     }
   </style>
 </head>
 <body>
   <div class="app-container">
+    <!-- Live Phone Status Bar -->
+    <div class="phone-statusbar">
+      <span id="liveClock">09:30</span>
+      <div class="status-icons">
+        <span id="topNet">5G+</span>
+        <span id="topWifi">Wi-Fi</span>
+        <span id="topBat">50%</span>
+      </div>
+    </div>
+
     <!-- Header -->
     <div class="header">
-      <div class="live-clock" id="liveClock">09:30</div>
       <h1>Tom &amp; Jerry</h1>
-      <p>Holo Power Widget v2.4</p>
+      <p>Holo Power Theme App v2.5</p>
     </div>
 
     <!-- Status Text -->
@@ -423,7 +445,7 @@
           <div class="bar active" style="height: 78%;"></div>
           <div class="bar active" style="height: 100%;"></div>
         </div>
-        <span style="font-size: 0.62rem; color: #94a3b8;">5G+</span>
+        <span id="netBadge" style="font-size: 0.62rem; color: #94a3b8;">5G+</span>
       </div>
 
       <!-- Wi-Fi Arcs -->
@@ -450,8 +472,14 @@
       </div>
     </div>
 
+    <!-- Mode Bar -->
+    <div class="action-buttons">
+      <button class="btn action-btn" onclick="toggleControls()">👁 Show / Hide Controls</button>
+      <button class="btn action-btn" onclick="toggleFullscreen()">⛶ Fullscreen Mode</button>
+    </div>
+
     <!-- Controls Panel -->
-    <div class="controls-card">
+    <div class="controls-card" id="controlsCard">
       <div class="slider-group">
         <div class="slider-label">
           <span>BATTERY LEVEL</span>
@@ -484,18 +512,19 @@
       </div>
 
       <div class="action-buttons">
-        <button class="btn action-btn" onclick="syncDeviceBattery()">🔄 Sync Device Battery</button>
+        <button class="btn action-btn" onclick="syncDeviceBattery(true)">🔄 Auto Sync Phone</button>
         <button class="btn action-btn" onclick="toggleCharge()">⚡ Toggle Charge</button>
       </div>
     </div>
 
-    <div class="footer">TOM &amp; JERRY HOLO POWER WIDGET APP v2.4</div>
+    <div class="footer">TOM &amp; JERRY HOLO POWER APP v2.5</div>
   </div>
 
   <script>
     const batSlider = document.getElementById('batSlider');
     const netSlider = document.getElementById('netSlider');
     const wifiSlider = document.getElementById('wifiSlider');
+    const controlsCard = document.getElementById('controlsCard');
 
     const batLabel = document.getElementById('batLabel');
     const netLabel = document.getElementById('netLabel');
@@ -506,6 +535,10 @@
     const chargeStatus = document.getElementById('chargeStatus');
     const networkText = document.getElementById('networkText');
     const wifiText = document.getElementById('wifiText');
+    const topBat = document.getElementById('topBat');
+    const topNet = document.getElementById('topNet');
+    const topWifi = document.getElementById('topWifi');
+    const netBadge = document.getElementById('netBadge');
     const bars = document.querySelectorAll('#signalBars .bar');
 
     let isCharging = true;
@@ -515,6 +548,7 @@
       batSlider.value = val;
       batLabel.textContent = val + '%';
       batteryPercent.textContent = val + '%';
+      topBat.textContent = (isCharging ? '⚡ ' : '') + val + '%';
       batteryFill.style.width = val + '%';
 
       const voltage = (3.3 + (val / 100) * 1.1).toFixed(2);
@@ -527,12 +561,12 @@
     function updateNetwork(val) {
       val = Number(val);
       netLabel.textContent = `${val}/5 Bars`;
-      bars.forEach((bar, i) => {
-        bar.classList.toggle('active', i < val);
-      });
+      bars.forEach((bar, i) => bar.classList.toggle('active', i < val));
       const dbm = -115 + val * 10;
       const quality = val >= 4 ? 'Excellent' : val >= 2 ? 'Good' : val === 1 ? 'Weak' : 'No Signal';
       networkText.textContent = val > 0 ? `5G+ / ${quality} (${dbm} dBm)` : 'Offline / No Service';
+      topNet.textContent = val > 0 ? '5G+' : 'NO NET';
+      netBadge.textContent = val > 0 ? '5G+' : 'OFF';
     }
 
     function updateWifi(val) {
@@ -542,10 +576,12 @@
         document.getElementById(`arc${i}`).classList.toggle('active', i < val);
       }
       wifiText.textContent = val > 0 ? 'Connected (5.0 GHz)' : 'Disconnected';
+      topWifi.textContent = val > 0 ? 'Wi-Fi' : 'No Wi-Fi';
     }
 
     function setTheme(themeClass) {
       document.body.className = themeClass;
+      localStorage.setItem('holo_theme', themeClass);
     }
 
     function toggleCharge() {
@@ -553,36 +589,66 @@
       updateBattery(batSlider.value);
     }
 
-    async function syncDeviceBattery() {
+    function toggleControls() {
+      controlsCard.classList.toggle('hidden');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    // Live Phone Battery + Network Auto Sync
+    async function syncDeviceBattery(showAlert = false) {
       if ('getBattery' in navigator) {
         try {
           const battery = await navigator.getBattery();
-          isCharging = battery.charging;
-          updateBattery(Math.round(battery.level * 100));
+          const apply = () => {
+            isCharging = battery.charging;
+            updateBattery(Math.round(battery.level * 100));
+          };
+          apply();
+          battery.addEventListener('levelchange', apply);
+          battery.addEventListener('chargingchange', apply);
         } catch (err) {
-          alert('Battery sync permission denied or unavailable.');
+          if (showAlert) alert('Battery sync permission nahi mili.');
         }
-      } else {
-        alert('Aapke browser mein real Battery API supported nahi hai (Chrome on Android use karein).');
+      } else if (showAlert) {
+        alert('Real Battery API Chrome (Android) mein best kaam karta hai.');
+      }
+
+      // Network Connection API
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn) {
+        const type = (conn.effectiveType || '4g').toUpperCase();
+        topNet.textContent = type;
+        netBadge.textContent = type;
       }
     }
 
     function updateClock() {
       const now = new Date();
-      const hrs = String(now.getHours()).padStart(2, '0');
-      const mins = String(now.getMinutes()).padStart(2, '0');
-      document.getElementById('liveClock').textContent = `${hrs}:${mins}`;
+      document.getElementById('liveClock').textContent =
+        String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     }
 
     batSlider.addEventListener('input', (e) => updateBattery(e.target.value));
     netSlider.addEventListener('input', (e) => updateNetwork(e.target.value));
     wifiSlider.addEventListener('input', (e) => updateWifi(e.target.value));
 
+    // Load Saved Theme & Start App
+    const savedTheme = localStorage.getItem('holo_theme');
+    if (savedTheme !== null) setTheme(savedTheme);
+
     updateClock();
     setInterval(updateClock, 10000);
     updateBattery(50);
     updateNetwork(5);
     updateWifi(4);
+    syncDeviceBattery(false);
   </script>
 </body>
 </html>
