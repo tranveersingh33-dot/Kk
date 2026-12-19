@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
       <li><b>JODI PASTE:</b> नंबर और पॉइंट जोड़ना।</li>
       <li><b>FROM–TO:</b> नंबरों की रेंज बनाना।</li>
       <li><b>PASSCODE, HELP, MORE / LESS, DELETE ALL और SEND TO:</b> अतिरिक्त सुविधाएँ।</li>
-      <li><b>WP, INTO, INTU, PALT, PALAT, PLT और PLAT:</b> गणना में शामिल हैं। <code>38-06-88-56-95-99-90-18-100(100 palat 50</code> (या <code>palt</code> / <code>plt</code>) होने पर सीधे नंबर और पलट की गुणा अलग-अलग होगी।</li>
+      <li><b>WP, INTO, INTU, PALT, PALAT, PLT और PLAT:</b> गणना में शामिल हैं। <code>111 2222 (10</code> में एक जैसे अंकों वाले नंबरों को एक ही गिना जाता है (<code>11 22(10=2×10=20</code>)।</li>
     </ul>
     <p class="small">कैलकुलेशन के बाद <b>ADD TO LEDGER + UPDATE BOARD</b> दबाएँ। इससे वैल्यू Ledger में सेव होगी और Jantri Board अपडेट होगा।</p>
     <p class="small"><b>GitHub पर लगाने के लिए:</b> यह HTML फ़ाइल डाउनलोड करें और अपनी वेबसाइट की पुरानी HTML फ़ाइल की जगह इसे अपलोड करें।</p>
@@ -113,16 +113,15 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="38-06-88-56-95-99-90-18-100(100 palat 50
-38-06-88-56-95-99-90-18-100(100 palt 50
-38-06-88-56-95-99-90-18-100(100 plt 50
+  <textarea id="message" placeholder="111 2222 (10
+38-06-88-56-95-99-90-18-100(100 palat 50
 13 31 into 110"></textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">नियम: <b>(100 palat 50</b>, <b>(100 palt 50</b>, <b>(100 plt 50</b> या <b>---×100 palat 50</b> होने पर सीधे नंबरों की गुणा अलग और पलट (उलटी जोड़ी) की गुणा अलग होगी; 3-अंकों वाले नंबर (जैसे <code>100</code>) पलट में स्किप होकर नोट में दिखेंगे।</p>
+  <p class="hint">नियम: ब्रैकेट से पहले एक जैसे अंकों वाले नंबर (जैसे <code>111</code>, <code>2222</code>) को एक ही काउंट किया जाएगा (<code>11 22(10=2×10=20</code>)। <b>(100 palat/palt/plt 50</b> होने पर सीधे नंबर और पलट की गुणा अलग होगी।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -258,8 +257,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
     <li>SUBMIT / CALCULATE दबाकर Calculation Result और Grand Total देखें।</li>
+    <li><code>111 2222 (10</code> जैसे इनपुट में एक जैसे अंकों वाले नंबर को एक ही काउंट करके <code>11 22(10=2×10=20</code> दिखाया जाता है।</li>
     <li><code>38-06-88-56-95-99-90-18-100(100 palat 50</code> (या <code>palt</code> / <code>plt</code>) में सीधे नंबर और पलट की गुणा अलग-अलग होती है।</li>
-    <li><code>14 35 25 12 into 30 plat 30</code> में 30 और 30 जुड़कर 60 होंगे और फिर 4 नंबरों से गुणा (4×60=240) होंगे।</li>
     <li>ADD TO LEDGER + UPDATE BOARD दबाने पर नंबर और पॉइंट Ledger में सेव होंगे और Board अपडेट होगा।</li>
     <li>LIVE CALCULATOR में आप सामान्य जोड़, घटाव, गुणा और भाग कर सकते हैं।</li>
     <li>CURRENT LEDGER में नंबर जोड़ें या हटाएँ। FINAL JANTRI में नंबरों की कुल वैल्यू और Grand Total देखें।</li>
@@ -274,6 +273,19 @@ const $=id=>document.getElementById(id);
 function navigate(id){if(currentPage!==id)historyPages.push(currentPage);$('homePage').classList.add('hidden');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');currentPage=id;window.scrollTo(0,0)}
 function goBack(){let prev=historyPages.pop()||'homePage';$('homePage').classList.toggle('hidden',prev!=='homePage');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));if(prev!=='homePage')$(prev).classList.remove('hidden');currentPage=prev;window.scrollTo(0,0)}
 function keyNum(n){return String(n).padStart(3,'0')}function nums(s){return s.match(/\d+/g)||[]}
+
+function normalizeRepeatedDigits(ns){
+ let out=[];
+ ns.forEach(n=>{
+  if(n.length>=2 && new Set(n.split('')).size===1){
+   let collapsed=n[0]+n[0];
+   if(!out.includes(collapsed))out.push(collapsed);
+  }else{
+   out.push(n);
+  }
+ });
+ return out;
+}
 
 function getPalatNumbers(ns){
  let out=[],skippedThreeDigit=[];
@@ -296,7 +308,7 @@ function parseLine(line,wpMode){
  // 0a. Bracket Palat Rule: 38-06-88-56-95-99-90-18-100(100 palat/palt/plt/plat 50
  const pBracket=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plt|plat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=pBracket.exec(line))!==null){
-  let ns=nums(m[1]);
+  let ns=normalizeRepeatedDigits(nums(m[1]));
   if(!ns.length)continue;
   let vMain=Number(m[2]), vPalat=Number(m[3]);
   let palatInfo=getPalatNumbers(ns);
@@ -314,7 +326,7 @@ function parseLine(line,wpMode){
  const pSplit=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*[-–—_=]*\s*[×x*]\s*(\d+(?:\.\d+)?)\s+(?:palat|palt|plt|plat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/gi;
  while((m=pSplit.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && pSplit.lastIndex>a))continue;
-  let ns=nums(m[1]);
+  let ns=normalizeRepeatedDigits(nums(m[1]));
   if(!ns.length)continue;
   let vMain=Number(m[2]), vPalat=Number(m[3]);
   let palatInfo=getPalatNumbers(ns);
@@ -332,7 +344,7 @@ function parseLine(line,wpMode){
  const ipr=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(?:intu|into)\s*(?:palt|plt|plat|palat)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=ipr.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && ipr.lastIndex>a))continue;
-  let ns=nums(m[1]);
+  let ns=normalizeRepeatedDigits(nums(m[1]));
   if(!ns.length)continue;
   let v1=Number(m[2]), v2=Number(m[3]);
   let combinedVal = Number((v1 + v2).toFixed(8));
@@ -345,14 +357,15 @@ function parseLine(line,wpMode){
   occupied.push([m.index,ipr.lastIndex]);
  }
 
- // 2. Standard Bracket Format: 23,45,67(10) or (10wp)
+ // 2. Standard Bracket Format: 111 2222 (10 or 23,45,67(10) or (10wp)
  const br=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?\s*(wp|write|joda\s*cut|jodacut|jc)?/gi;
  while((m=br.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && br.lastIndex>a))continue;
-  let ns=nums(m[1]);if(!ns.length)continue;
+  let rawNs=nums(m[1]);if(!rawNs.length)continue;
   let v=Number(m[2]),mode=(m[3]||'').toLowerCase().replace(/\s+/g,'');
-  if(ns.length===1 && ns[0].length>2){
-   const digits=ns[0].split(''),generated=[];
+  let ns=normalizeRepeatedDigits(rawNs);
+  if(rawNs.length===1 && rawNs[0].length>2 && new Set(rawNs[0].split('')).size>1){
+   const digits=rawNs[0].split(''),generated=[];
    for(const a of digits)for(const b of digits){if(mode==='write'||mode==='jodacut'||mode==='jc'){if(a===b)continue;}generated.push(a+b)}
    ns=generated;
   }else if(ns.length===1 && ns[0].length!==2){
@@ -363,7 +376,8 @@ function parseLine(line,wpMode){
    let original=new Set(ns),generated=[];
    ns.forEach(n=>{if(!generated.includes(n))generated.push(n);if(n.length===2){let rev=n[1]+n[0];if(!original.has(rev)&&!generated.includes(rev))generated.push(rev)}});ns=generated;
   }
-  groups.push({numbers:ns,value:v});occupied.push([m.index,br.lastIndex]);
+  let label=(rawNs.length>1 && rawNs.some((x,i)=>x!==ns[i])) ? (ns.join(' ')+'('+v+'='+ns.length+'×'+v+'='+(ns.length*v)+')') : null;
+  groups.push({numbers:ns,value:v,label});occupied.push([m.index,br.lastIndex]);
  }
 
  // 3. INTO / INTU with optional PALT / PLAT / PLT / PALAT: 14 35 25 12 into 30 plat 30 or 13 31 into 110
@@ -376,18 +390,18 @@ function parseLine(line,wpMode){
   let rm=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/);
 
   if(lm && rmPlat){
-   ns=nums(lm[1]);
+   ns=normalizeRepeatedDigits(nums(lm[1]));
    let v1=Number(rmPlat[1]), v2=Number(rmPlat[2]);
    v=Number((v1+v2).toFixed(8));
    isPlatPair=true;
    start=pos-lm[0].length;
    finish=end+rmPlat[0].length;
   }else if(lm && rm){
-   ns=nums(lm[1]);v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length;
+   ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length;
   }else if(rm){
-   v=Number(rm[1]);let tail=right.slice(rm[0].length),nm=tail.match(/^\s*[:=,;.-]*\s*((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)/);if(nm){ns=nums(nm[1]);finish=end+rm[0].length+nm[0].length}
+   v=Number(rm[1]);let tail=right.slice(rm[0].length),nm=tail.match(/^\s*[:=,;.-]*\s*((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)/);if(nm){ns=normalizeRepeatedDigits(nums(nm[1]));finish=end+rm[0].length+nm[0].length}
   }else{
-   let vm=left.match(/(\d+(?:\.\d+)?)\s*[:=,;-]*\s*$/);if(vm){v=Number(vm[1]);let bef=left.slice(0,vm.index),nm=bef.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*$/);if(nm){ns=nums(nm[1]);start=nm.index}}
+   let vm=left.match(/(\d+(?:\.\d+)?)\s*[:=,;-]*\s*$/);if(vm){v=Number(vm[1]);let bef=left.slice(0,vm.index),nm=bef.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*$/);if(nm){ns=normalizeRepeatedDigits(nums(nm[1]));start=nm.index}}
   }
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
    if(ns.length===1 && ns[0].length!==2){parseErrors.push('Error: '+line.slice(Math.max(0,start),Math.min(line.length,finish)).trim()+' — '+ns[0]+' एक ही नंबर है; 2 अंकों वाला नंबर या अलग-अलग नंबर लिखें।');continue}
