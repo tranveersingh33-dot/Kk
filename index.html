@@ -99,17 +99,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 60 36 55(600 palat 400
 26(100) 62(10)
 444 9999(10 AB
-All joda(5
-20.11.94 49(50 palt 50
-22.33.13 31(25  wp
-45(20plt10
-92.93.95(50plt20
-123456(10
-123456(10 joda cut
-444 9999 (10
-2222 222 andar ya A(10
-4444 222 bahar ya B(10
-444 AB(10"></textarea>
+All joda(5"></textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
@@ -261,6 +251,7 @@ function keyNum(n){return String(n).padStart(3,'0')}
 function nums(s){return s.match(/\d+/g)||[]}
 
 const SYMBOL_RE=/[,.!"':;/\-+#%×_`•°–—<>\[\]{}?|\\=*@$^&~]/g;
+const KEEP_WORD_RE=/^(?:all|joda|andar|bahar|ya|a|b|ab|into|intu|palt|plt|palat|writing|wp|write|cut|jodacut|jc)$/i;
 
 function cleanSymbols(s){
  return (s||'').replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim();
@@ -272,7 +263,7 @@ function cleanBeforeBracket(rawLine){
   let noSym=before.replace(SYMBOL_RE,' ');
   let kept=[];
   noSym.split(/\s+/).filter(Boolean).forEach(tok=>{
-   if(/^\d+$/.test(tok)||/^(?:all|joda|andar|bahar|ya|a|b|ab|into|intu|palt|plt|palat|writing|wp|write|cut|jodacut|jc)$/i.test(tok)){
+   if(/^\d+$/.test(tok)||KEEP_WORD_RE.test(tok)){
     kept.push(tok);
    }else{
     removedText.push(tok);
@@ -327,7 +318,7 @@ function hasJodaCut(text){
 function pushUnmultiplied(item){
  let s=String(item||'').trim();
  if(!s)return;
- if(!unmultipliedParts.includes(s))unmultipliedParts.push(s);
+ unmultipliedParts.push(s);
 }
 
 function parseLine(rawLine){
@@ -341,7 +332,7 @@ function parseLine(rawLine){
  const allJodaRe=/\ball\s+joda\s*[/(]\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=allJodaRe.exec(line))!==null){
   let v=Number(m[1]);
-  if(!Number.isFinite(v)||v<=0){pushUnmultiplied(m[0]);continue;}
+  if(!Number.isFinite(v)||v<=0){pushUnmultiplied(m[0]);occupied.push([m.index,allJodaRe.lastIndex]);continue;}
   let jodas=['11','22','33','44','55','66','77','88','99','00'];
   groups.push({
    entries:jodas.map(n=>({number:keyNum(n),value:v})),
@@ -357,7 +348,7 @@ function parseLine(rawLine){
   let rawNs=normalizeRepeatedDigits(nums(m[1]),true);
   if(!rawNs.length)continue;
   let v=Number(m[4]),isAB=Boolean(m[3]);
-  if(!Number.isFinite(v)||v<=0){pushUnmultiplied(m[0]);continue;}
+  if(!Number.isFinite(v)||v<=0){pushUnmultiplied(m[0]);occupied.push([m.index,harufRe.lastIndex]);continue;}
   if(isAB){
    let pair=[rawNs[0],rawNs[0]];
    groups.push({entries:pair.map(n=>({number:keyNum(n),value:v/2})),totalOverride:v,label:pair.join(' ')+'=2×'+v+'='+v});
@@ -374,7 +365,7 @@ function parseLine(rawLine){
   let rawNs=nums(m[1]);
   if(!rawNs.length)continue;
   let v1=Number(m[2]),tail=(m[3]||'').trim();
-  if(!Number.isFinite(v1)||v1<=0){pushUnmultiplied(m[0]);continue;}
+  if(!Number.isFinite(v1)||v1<=0){pushUnmultiplied(m[0]);occupied.push([m.index,bracketPalat.lastIndex]);continue;}
   let isAB=Boolean(m[4])||/\bab\b/i.test(tail);
   let effVal=isAB?(v1*2):v1;
   let palatMatch=tail.match(/(palt|plt|palat|writing)\s*(\d+(?:\.\d+)?)/i);
@@ -411,9 +402,7 @@ function parseLine(rawLine){
 
   if(isWp){
    let base=normalizeRepeatedDigits(rawNs);
-   let entries=[];
-   let units=0;
-   let displayTokens=[];
+   let entries=[],units=0,displayTokens=[];
    base.forEach(n=>{
     if(isJodaToken(n)){
      entries.push({number:keyNum(n),value:effVal});
