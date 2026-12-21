@@ -95,8 +95,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="20.11.94(50 palt 50
-22.13(25  wp
+  <textarea id="message" placeholder="20.11.94 49(50 palt 50
+22.13 31(25  wp
 45(20plt10
 92.93.95(50plt20
 123456(10
@@ -292,21 +292,8 @@ function normalizeRepeatedDigits(ns,keepDuplicates=false){
  return out;
 }
 
-function getDistinctReverses(ns){
- let base=normalizeRepeatedDigits(ns);
- let revs=[];
- base.forEach(n=>{
-  if(n.length===2){
-   let rev=n[1]+n[0];
-   if(rev!==n&&!base.includes(rev)&&!revs.includes(rev))revs.push(rev);
-  }
- });
- return {base,revs};
-}
-
-function expandWithReverse(ns){
- let {base,revs}=getDistinctReverses(ns);
- return [...base,...revs];
+function reverseToken(n){
+ return n.split('').reverse().join('');
 }
 
 function generateDigitPairs(token,excludeSame=false){
@@ -359,27 +346,32 @@ function parseLine(rawLine){
 
   if(palatMatch){
    let v2=Number(palatMatch[2]);
-   let {base,revs}=getDistinctReverses(rawNs);
-   if(base.length===1&&revs.length===1){
-    let totalVal=Number((v1+v2).toFixed(8));
-    let pair=[...base,...revs];
+   let base=normalizeRepeatedDigits(rawNs);
+   let revList=base.map(reverseToken);
+   if(base.length===1&&revList[0]!==base[0]){
     groups.push({
-     numbers:pair,
-     value:totalVal,
-     totalOverride:totalVal,
-     label:pair.join(' ')+'=1×'+v1+'=1×'+v2+'='+totalVal
+     numbers:[base[0]],
+     value:v1,
+     label:base[0]+' =1×'+v1+'='+v1
     });
+    if(v2>0){
+     groups.push({
+      numbers:[revList[0]],
+      value:v2,
+      label:revList[0]+'=1×'+v2+'='+v2
+     });
+    }
    }else{
     groups.push({
      numbers:base,
      value:v1,
      label:base.join('.')+'='+base.length+'×'+v1+'='+(base.length*v1)
     });
-    if(revs.length&&v2>0){
+    if(revList.length&&v2>0){
      groups.push({
-      numbers:revs,
+      numbers:revList,
       value:v2,
-      label:revs.join('.')+'='+revs.length+'×'+v2+'='+(revs.length*v2)
+      label:revList.join('.')+'='+revList.length+'×'+v2+'='+(revList.length*v2)
      });
     }
    }
@@ -388,7 +380,9 @@ function parseLine(rawLine){
   }
 
   if(isWp){
-   let combined=expandWithReverse(rawNs);
+   let base=normalizeRepeatedDigits(rawNs);
+   let revList=base.map(reverseToken);
+   let combined=[...base,...revList];
    groups.push({
     numbers:combined,
     value:v1,
