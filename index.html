@@ -95,9 +95,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="57 89 (10 67 44 56(10
+  <textarea id="message" placeholder="26(100) 62(10)
+41(150) 88 14(10)
+57 89 (10 67 44 56(10
 60 36 55(600 palat 400
-26(100) 62(10)
 444 9999(10 AB
 All joda(5
 20.11.94 49(50 palt 50
@@ -115,7 +116,7 @@ All joda(5
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint"><b>palat</b>/<b>plt</b>/<b>palt</b>/<b>writing</b> में जोड़े (जैसे <b>55</b>) का अलग पलट नहीं बनता और पलट की वैल्यू वही रहती है (<b>60 36 55(600 palat 400</b> → <b>60 36 55=3×600=1800</b>, <b>06 63=2×400=800</b>)।</p>
+  <p class="hint"><b>26(100) 62(10)</b> aur <b>41(150) 88 14(10)</b> jaise har band ya khule bracket <b>(</b> ka alag-alag multiply hoga. <b>palat</b>/<b>plt</b>/<b>palt</b>/<b>writing</b> mein jode ka alag palat nahi banta.</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -245,8 +246,8 @@ All joda(5
   <h2>Help / इस्तेमाल कैसे करें</h2>
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
+    <li><b>26(100) 62(10)</b> या <b>41(150) 88 14(10)</b> जैसे हर ब्रैकेट का अलग गुणा होगा।</li>
     <li><b>palat</b>/<b>plt</b>/<b>palt</b>/<b>writing</b> में जोड़े का अलग पलट नहीं बनता और पलट की वैल्यू वही रहती है।</li>
-    <li>एक ही लाइन में चाहे जितने भी <b>(</b> ब्रैकेट हों, सब अलग-अलग गुणा होते हैं।</li>
   </ol>
 </section>
 </main>
@@ -367,7 +368,7 @@ function parseLine(rawLine){
   occupied.push([m.index,harufRe.lastIndex]);
  }
 
- // 1. Multi-bracket / Slash Palat / Writing / WP / Joda Cut / AB
+ // 1. Multi-bracket / Closed Bracket e.g. 26(100) 62(10), 41(150) 88 14(10) / Slash Palat / Writing / WP / Joda Cut / AB
  const bracketRe=/[/(]\s*(\d+(?:\.\d+)?)\s*([^()\n]*?)(?=[/(]|$|\)|\n)\)?(?:\s*(ab))?/gi;
  while((m=bracketRe.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index>=a&&m.index<b))continue;
