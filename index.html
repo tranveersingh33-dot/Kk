@@ -95,7 +95,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="23 45 78(10 90 87 (10
+  <textarea id="message" placeholder="57 89 (10 67 44 56(10
 60 36 55(600 palat 400
 26(100) 62(10)
 444 9999(10 AB
@@ -115,7 +115,7 @@ All joda(5
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">एक ही लाइन में चाहे जितने भी <b>(</b> ब्रैकेट हों (जैसे <b>23 45 78(10 90 87 (10</b>), सब अलग-अलग गुणा होंगे। <b>palat</b>/<b>plt</b>/<b>palt</b>/<b>writing</b> में जोड़े का अलग पलट नहीं बनता और पलट की वैल्यू वही रहती है।</p>
+  <p class="hint"><b>palat</b>/<b>plt</b>/<b>palt</b>/<b>writing</b> में जोड़े (जैसे <b>55</b>) का अलग पलट नहीं बनता और पलट की वैल्यू वही रहती है (<b>60 36 55(600 palat 400</b> → <b>60 36 55=3×600=1800</b>, <b>06 63=2×400=800</b>)।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -352,28 +352,23 @@ function parseLine(rawLine){
  }
 
  // 0. Haruf / AB Rule
- const harufRe=/\b(?:(andar|bahar)(?:\s+ya\s+[ab])?|(ab))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ const harufRe=/((?:\d+(?:\s+\d+)*))\s+(?:(andar|bahar)(?:\s+ya\s+[ab])?|(ab))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=harufRe.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b&&harufRe.lastIndex>a))continue;
-  let prevEnd=findPrevFreeEnd(occupied,m.index);
-  let sliceLeft=line.slice(prevEnd,m.index);
-  let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
-  if(!lm)continue;
-  let start=prevEnd+sliceLeft.length-lm[0].length;
-  let rawNs=normalizeRepeatedDigits(nums(lm[1]),true);
+  let rawNs=normalizeRepeatedDigits(nums(m[1]),true);
   if(!rawNs.length)continue;
-  let v=Number(m[3]),isAB=Boolean(m[2]);
+  let v=Number(m[4]),isAB=Boolean(m[3]);
   if(isAB){
    let pair=[rawNs[0],rawNs[0]];
    groups.push({entries:pair.map(n=>({number:keyNum(n),value:v/2})),totalOverride:v,label:pair.join(' ')+'=2×'+v+'='+v});
   }else{
    groups.push({entries:rawNs.map(n=>({number:keyNum(n),value:v})),label:rawNs.join(' ')+'='+rawNs.length+'×'+v+'='+(rawNs.length*v)});
   }
-  occupied.push([start,harufRe.lastIndex]);
+  occupied.push([m.index,harufRe.lastIndex]);
  }
 
  // 1. Multi-bracket / Slash Palat / Writing / WP / Joda Cut / AB
- const bracketRe=/[/(]\s*(\d+(?:\.\d+)?)\s*([^)\n]*)\)?(?:\s*(ab))?/gi;
+ const bracketRe=/[/(]\s*(\d+(?:\.\d+)?)\s*([^()\n]*?)(?=[/(]|$|\)|\n)\)?(?:\s*(ab))?/gi;
  while((m=bracketRe.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index>=a&&m.index<b))continue;
   let prevEnd=findPrevFreeEnd(occupied,m.index);
@@ -387,11 +382,25 @@ function parseLine(rawLine){
   let start=prevEnd+sliceLeft.length-lm[0].length;
   let rawNs=nums(lm[1]);
   let v1=Number(m[1]),tail=(m[2]||'').trim();
-  let isAB=Boolean(m[3])||/\bab\b/i.test(tail);
+
+  // Agar tail mein agle group ke numbers hon (jaise "10 67 44 56"), to sirf keyword wala hissa tail rakhein
+  let cleanEndOffset=0;
+  let kwMatch=tail.match(/^((?:(?:palt|plt|palat|writing)\s*\d+(?:\.\d+)?|\bwp\b|\bab\b|\bjoda\s*cut\b|\bjodacut\b|\bjc\b|\bwrite\b|\s)*)/i);
+  let validTail=(kwMatch?kwMatch[1]:'').trim();
+  if(validTail.length<tail.length){
+   let fullMatchText=m[0];
+   let tailIdx=fullMatchText.indexOf(tail);
+   if(tailIdx!==-1){
+    cleanEndOffset=m.index+tailIdx+validTail.length;
+   }
+  }
+  let endPos=cleanEndOffset>0?cleanEndOffset:bracketRe.lastIndex;
+
+  let isAB=Boolean(m[3])||/\bab\b/i.test(validTail);
   let effVal=isAB?(v1*2):v1;
-  let palatMatch=tail.match(/(palt|plt|palat|writing)\s*(\d+(?:\.\d+)?)/i);
-  let isWp=/\bwp\b/i.test(tail);
-  let isCut=hasJodaCut(tail)||hasJodaCut(line);
+  let palatMatch=validTail.match(/(palt|plt|palat|writing)\s*(\d+(?:\.\d+)?)/i);
+  let isWp=/\bwp\b/i.test(validTail);
+  let isCut=hasJodaCut(validTail)||hasJodaCut(line);
 
   if(palatMatch){
    let v2=Number(palatMatch[2]);
@@ -413,15 +422,13 @@ function parseLine(rawLine){
      groups.push({entries:revList.map(n=>({number:keyNum(n),value:v2})),label:revList.join(' ')+'='+revList.length+'×'+v2+'='+(revList.length*v2)});
     }
    }
-   occupied.push([start,bracketRe.lastIndex]);
+   occupied.push([start,endPos]);
    continue;
   }
 
   if(isWp){
    let base=normalizeRepeatedDigits(rawNs);
-   let entries=[];
-   let units=0;
-   let displayTokens=[];
+   let entries=[],units=0,displayTokens=[];
    base.forEach(n=>{
     if(isJodaToken(n)){
      entries.push({number:keyNum(n),value:effVal});
@@ -439,7 +446,7 @@ function parseLine(rawLine){
     totalOverride:units*effVal,
     label:displayTokens.join('.')+'='+units+'×'+effVal+'='+(units*effVal)
    });
-   occupied.push([start,bracketRe.lastIndex]);
+   occupied.push([start,endPos]);
    continue;
   }
 
@@ -449,27 +456,25 @@ function parseLine(rawLine){
     entries:ns.map(n=>({number:keyNum(n),value:effVal})),
     label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)
    });
-   occupied.push([start,bracketRe.lastIndex]);
+   occupied.push([start,endPos]);
    continue;
   }
 
   let ns=normalizeRepeatedDigits(rawNs);
   groups.push({entries:ns.map(n=>({number:keyNum(n),value:effVal})),label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)});
-  occupied.push([start,bracketRe.lastIndex]);
+  occupied.push([start,endPos]);
  }
 
  // 2. INTO / INTU
  const ir=/\b(?:into|intu)\b/gi;
  while((m=ir.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b&&ir.lastIndex>a))continue;
-  let prevEnd=findPrevFreeEnd(occupied,m.index);
-  let sliceLeft=line.slice(prevEnd,m.index);
-  let right=line.slice(ir.lastIndex),ns=[],v=null,start=m.index,finish=ir.lastIndex;
-  let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
+  let pos=m.index,end=ir.lastIndex,left=line.slice(0,pos),right=line.slice(end),ns=[],v=null,start=pos,finish=end;
+  let lm=left.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
   let rmPlat=right.match(/^\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat|writing)\s*(\d+(?:\.\d+)?)/i);
   let rm=right.match(/^\s*(\d+(?:\.\d+)?)/);
-  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rmPlat[0].length}
-  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rm[0].length}
+  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=pos-lm[0].length;finish=end+rmPlat[0].length}
+  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length}
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
    occupied.push([start,finish]);
    groups.push({entries:ns.map(n=>({number:keyNum(n),value:v})),label:ns.join(' ')+'='+ns.length+'×'+v+'='+(ns.length*v)});
