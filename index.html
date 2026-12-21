@@ -95,7 +95,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="444 9999(10 AB
+  <textarea id="message" placeholder="26(100) 62(10)
+444 9999(10 AB
 All joda(5
 20.11.94 49(50 palt 50
 22.33.13 31(25  wp
@@ -112,7 +113,7 @@ All joda(5
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">एक ही अंक के बार-बार आने पर (जैसे <b>444 9999(10 AB</b>) उसे <b>44 99</b> गिना जाता है और <b>AB</b> होने पर वैल्यू दो गुना यानी <b>44 99=2×20=40</b> होती है।</p>
+  <p class="hint">एक ही लाइन में चाहे जितने भी <b>(</b> ब्रैकेट हों (जैसे <b>26(100) 62(10)</b>), सब अलग-अलग गुणा होंगे। <b>444 9999(10 AB</b> पर <b>44 99=2×20=40</b> और <b>All joda(5</b> पर 11 से 00 तक की गणना होती है।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -242,8 +243,8 @@ All joda(5
   <h2>Help / इस्तेमाल कैसे करें</h2>
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li>एक ही अंक के बार-बार आने पर (जैसे <b>444 9999(10 AB</b>) उसे <b>44 99</b> गिना जाता है और <b>AB</b> होने पर वैल्यू दो गुना होती है।</li>
-    <li><b>All joda(5</b> लिखने पर 11 से 00 तक की गणना होती है।</li>
+    <li>एक ही लाइन में चाहे जितने भी <b>(</b> ब्रैकेट हों (जैसे <b>26(100) 62(10)</b>), सब अलग-अलग गुणा होंगे।</li>
+    <li><b>444 9999(10 AB</b> पर <b>44 99=2×20=40</b> और <b>All joda(5</b> पर 11 से 00 तक की गणना होती है।</li>
   </ol>
 </section>
 </main>
@@ -265,7 +266,7 @@ function cleanSymbols(s){
 
 function cleanBeforeBracket(rawLine){
  let removedText=[];
- let cleaned=rawLine.replace(/([^(\n]*)\(/g,(full,before)=>{
+ let cleaned=rawLine.replace(/([^()\n]*)\(/g,(full,before)=>{
   let noSym=before.replace(SYMBOL_RE,' ');
   let kept=[];
   noSym.split(/\s+/).filter(Boolean).forEach(tok=>{
@@ -356,7 +357,7 @@ function parseLine(rawLine){
   occupied.push([m.index,harufRe.lastIndex]);
  }
 
- // 1. Bracket / Slash Palat / Writing / WP / Joda Cut / AB
+ // 1. Multi-bracket / Slash Palat / Writing / WP / Joda Cut / AB
  const bracketPalat=/((?:\d+(?:\s+\d+)*))\s*[/(]\s*(\d+(?:\.\d+)?)\s*([^)\n]*)\)?(?:\s*(ab))?/gi;
  while((m=bracketPalat.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b&&bracketPalat.lastIndex>a))continue;
