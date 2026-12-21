@@ -321,6 +321,14 @@ function pushUnmultiplied(item){
  unmultipliedParts.push(s);
 }
 
+function findPrevFreeEnd(occupied,pos){
+ let best=0;
+ for(const [a,b] of occupied){
+  if(b<=pos&&b>best)best=b;
+ }
+ return best;
+}
+
 function parseLine(rawLine){
  let groups=[],occupied=[],m;
  const {cleaned:line,removedText}=cleanBeforeBracket(rawLine);
@@ -344,29 +352,45 @@ function parseLine(rawLine){
  // 0. Haruf / AB Rule
  const harufRe=/((?:\d+(?:\s+\d+)*))\s+(?:(andar|bahar)(?:\s+ya\s+[ab])?|(ab))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=harufRe.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index<b&&harufRe.lastIndex>a))continue;
-  let rawNs=normalizeRepeatedDigits(nums(m[1]),true);
+  let prevEnd=findPrevFreeEnd(occupied,m.index);
+  let sliceLeft=line.slice(prevEnd,m.index);
+  let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
+  if(!lm)continue;
+  let start=prevEnd+sliceLeft.length-lm[0].length;
+  let rawNs=normalizeRepeatedDigits(nums(lm[1]),true);
   if(!rawNs.length)continue;
   let v=Number(m[4]),isAB=Boolean(m[3]);
-  if(!Number.isFinite(v)||v<=0){pushUnmultiplied(m[0]);occupied.push([m.index,harufRe.lastIndex]);continue;}
+  if(!Number.isFinite(v)||v<=0){pushUnmultiplied(line.slice(start,harufRe.lastIndex));occupied.push([start,harufRe.lastIndex]);continue;}
   if(isAB){
    let pair=[rawNs[0],rawNs[0]];
    groups.push({entries:pair.map(n=>({number:keyNum(n),value:v/2})),totalOverride:v,label:pair.join(' ')+'=2×'+v+'='+v});
   }else{
    groups.push({entries:rawNs.map(n=>({number:keyNum(n),value:v})),label:rawNs.join(' ')+'='+rawNs.length+'×'+v+'='+(rawNs.length*v)});
   }
-  occupied.push([m.index,harufRe.lastIndex]);
+  occupied.push([start,harufRe.lastIndex]);
  }
 
  // 1. Multi-bracket / Slash Palat / Writing / WP / Joda Cut / AB
- const bracketPalat=/((?:\d+(?:\s+\d+)*))\s*[/(]\s*(\d+(?:\.\d+)?)\s*([^)\n]*)\)?(?:\s*(ab))?/gi;
- while((m=bracketPalat.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index<b&&bracketPalat.lastIndex>a))continue;
-  let rawNs=nums(m[1]);
-  if(!rawNs.length)continue;
-  let v1=Number(m[2]),tail=(m[3]||'').trim();
-  if(!Number.isFinite(v1)||v1<=0){pushUnmultiplied(m[0]);occupied.push([m.index,bracketPalat.lastIndex]);continue;}
-  let isAB=Boolean(m[4])||/\bab\b/i.test(tail);
+ const bracketRe=/[/(]\s*(\d+(?:\.\d+)?)\s*([^)\n]*)\)?(?:\s*(ab))?/gi;
+ while((m=bracketRe.exec(line))!==null){
+  if(occupied.some(([a,b])=>m.index>=a&&m.index<b))continue;
+  let prevEnd=findPrevFreeEnd(occupied,m.index);
+  let sliceLeft=line.slice(prevEnd,m.index);
+  let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
+  if(!lm){
+   pushUnmultiplied(m[0]);
+   occupied.push([m.index,bracketRe.lastIndex]);
+   continue;
+  }
+  let start=prevEnd+sliceLeft.length-lm[0].length;
+  let rawNs=nums(lm[1]);
+  let v1=Number(m[1]),tail=(m[2]||'').trim();
+  if(!Number.isFinite(v1)||v1<=0){
+   pushUnmultiplied(line.slice(start,bracketRe.lastIndex));
+   occupied.push([start,bracketRe.lastIndex]);
+   continue;
+  }
+  let isAB=Boolean(m[3])||/\bab\b/i.test(tail);
   let effVal=isAB?(v1*2):v1;
   let palatMatch=tail.match(/(palt|plt|palat|writing)\s*(\d+(?:\.\d+)?)/i);
   let isWp=/\bwp\b/i.test(tail);
@@ -396,7 +420,7 @@ function parseLine(rawLine){
      pushUnmultiplied('Palat value: '+palatMatch[0]);
     }
    }
-   occupied.push([m.index,bracketPalat.lastIndex]);
+   occupied.push([start,bracketRe.lastIndex]);
    continue;
   }
 
@@ -420,7 +444,7 @@ function parseLine(rawLine){
     totalOverride:units*effVal,
     label:displayTokens.join('.')+'='+units+'×'+effVal+'='+(units*effVal)
    });
-   occupied.push([m.index,bracketPalat.lastIndex]);
+   occupied.push([start,bracketRe.lastIndex]);
    continue;
   }
 
@@ -430,25 +454,27 @@ function parseLine(rawLine){
     entries:ns.map(n=>({number:keyNum(n),value:effVal})),
     label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)
    });
-   occupied.push([m.index,bracketPalat.lastIndex]);
+   occupied.push([start,bracketRe.lastIndex]);
    continue;
   }
 
   let ns=normalizeRepeatedDigits(rawNs);
   groups.push({entries:ns.map(n=>({number:keyNum(n),value:effVal})),label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)});
-  occupied.push([m.index,bracketPalat.lastIndex]);
+  occupied.push([start,bracketRe.lastIndex]);
  }
 
  // 2. INTO / INTU
  const ir=/\b(?:into|intu)\b/gi;
  while((m=ir.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b&&ir.lastIndex>a))continue;
-  let pos=m.index,end=ir.lastIndex,left=line.slice(0,pos),right=line.slice(end),ns=[],v=null,start=pos,finish=end;
-  let lm=left.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
+  let prevEnd=findPrevFreeEnd(occupied,m.index);
+  let sliceLeft=line.slice(prevEnd,m.index);
+  let right=line.slice(ir.lastIndex),ns=[],v=null,start=m.index,finish=ir.lastIndex;
+  let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
   let rmPlat=right.match(/^\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat|writing)\s*(\d+(?:\.\d+)?)/i);
   let rm=right.match(/^\s*(\d+(?:\.\d+)?)/);
-  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=pos-lm[0].length;finish=end+rmPlat[0].length}
-  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length}
+  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rmPlat[0].length}
+  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rm[0].length}
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
    occupied.push([start,finish]);
    groups.push({entries:ns.map(n=>({number:keyNum(n),value:v})),label:ns.join(' ')+'='+ns.length+'×'+v+'='+(ns.length*v)});
