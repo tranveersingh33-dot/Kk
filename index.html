@@ -95,7 +95,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="All joda(5
+  <textarea id="message" placeholder="444 9999(10 AB
+All joda(5
 20.11.94 49(50 palt 50
 22.33.13 31(25  wp
 45(20plt10
@@ -111,7 +112,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">एक ही अंक के बार-बार आने पर (जैसे <b>444 9999(10</b>) उसे <b>44 99=2×10=20</b> गिना जाता है। <b>All joda(5</b> पर 11 से 00 तक की गणना होती है।</p>
+  <p class="hint">एक ही अंक के बार-बार आने पर (जैसे <b>444 9999(10 AB</b>) उसे <b>44 99</b> गिना जाता है और <b>AB</b> होने पर वैल्यू दो गुना यानी <b>44 99=2×20=40</b> होती है।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -241,7 +242,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <h2>Help / इस्तेमाल कैसे करें</h2>
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li>एक ही अंक के बार-बार आने पर (जैसे <b>444 9999(10</b>) उसे <b>44 99</b> गिना जाता है।</li>
+    <li>एक ही अंक के बार-बार आने पर (जैसे <b>444 9999(10 AB</b>) उसे <b>44 99</b> गिना जाता है और <b>AB</b> होने पर वैल्यू दो गुना होती है।</li>
     <li><b>All joda(5</b> लिखने पर 11 से 00 तक की गणना होती है।</li>
   </ol>
 </section>
@@ -355,13 +356,15 @@ function parseLine(rawLine){
   occupied.push([m.index,harufRe.lastIndex]);
  }
 
- // 1. Bracket / Slash Palat / Writing / WP / Joda Cut
- const bracketPalat=/((?:\d+(?:\s+\d+)*))\s*[/(]\s*(\d+(?:\.\d+)?)\s*([^)\n]*)\)?/gi;
+ // 1. Bracket / Slash Palat / Writing / WP / Joda Cut / AB
+ const bracketPalat=/((?:\d+(?:\s+\d+)*))\s*[/(]\s*(\d+(?:\.\d+)?)\s*([^)\n]*)\)?(?:\s*(ab))?/gi;
  while((m=bracketPalat.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b&&bracketPalat.lastIndex>a))continue;
   let rawNs=nums(m[1]);
   if(!rawNs.length)continue;
   let v1=Number(m[2]),tail=(m[3]||'').trim();
+  let isAB=Boolean(m[4])||/\bab\b/i.test(tail);
+  let effVal=isAB?(v1*2):v1;
   let palatMatch=tail.match(/(palt|plt|palat|writing)\s*(\d+(?:\.\d+)?)/i);
   let isWp=/\bwp\b/i.test(tail);
   let isCut=hasJodaCut(tail)||hasJodaCut(line);
@@ -371,12 +374,12 @@ function parseLine(rawLine){
    let base=normalizeRepeatedDigits(rawNs);
    let revList=base.map(reverseToken);
    if(base.length===1&&revList[0]!==base[0]){
-    groups.push({entries:[{number:keyNum(base[0]),value:v1}],label:base[0]+' =1×'+v1+'='+v1});
+    groups.push({entries:[{number:keyNum(base[0]),value:effVal}],label:base[0]+' =1×'+effVal+'='+effVal});
     if(v2>0){
      groups.push({entries:[{number:keyNum(revList[0]),value:v2}],label:revList[0]+'=1×'+v2+'='+v2});
     }
    }else{
-    groups.push({entries:base.map(n=>({number:keyNum(n),value:v1})),label:base.join('.')+'='+base.length+'×'+v1+'='+(base.length*v1)});
+    groups.push({entries:base.map(n=>({number:keyNum(n),value:effVal})),label:base.join('.')+'='+base.length+'×'+effVal+'='+(base.length*effVal)});
     if(revList.length&&v2>0){
      groups.push({entries:revList.map(n=>({number:keyNum(n),value:v2})),label:revList.join('.')+'='+revList.length+'×'+v2+'='+(revList.length*v2)});
     }
@@ -392,20 +395,20 @@ function parseLine(rawLine){
    let displayTokens=[];
    base.forEach(n=>{
     if(isJodaToken(n)){
-     entries.push({number:keyNum(n),value:v1});
+     entries.push({number:keyNum(n),value:effVal});
      units+=1;
      displayTokens.push(n);
     }else{
      let rev=reverseToken(n);
-     entries.push({number:keyNum(n),value:v1*2});
+     entries.push({number:keyNum(n),value:effVal*2});
      units+=2;
      displayTokens.push(n,rev);
     }
    });
    groups.push({
     entries,
-    totalOverride:units*v1,
-    label:displayTokens.join('.')+'='+units+'×'+v1+'='+(units*v1)
+    totalOverride:units*effVal,
+    label:displayTokens.join('.')+'='+units+'×'+effVal+'='+(units*effVal)
    });
    occupied.push([m.index,bracketPalat.lastIndex]);
    continue;
@@ -414,15 +417,15 @@ function parseLine(rawLine){
   if(rawNs.length===1&&rawNs[0].length>2&&new Set(rawNs[0].split('')).size>1){
    let ns=generateDigitPairs(rawNs[0],isCut);
    groups.push({
-    entries:ns.map(n=>({number:keyNum(n),value:v1})),
-    label:ns.join(' ')+'='+ns.length+'×'+v1+'='+(ns.length*v1)
+    entries:ns.map(n=>({number:keyNum(n),value:effVal})),
+    label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)
    });
    occupied.push([m.index,bracketPalat.lastIndex]);
    continue;
   }
 
   let ns=normalizeRepeatedDigits(rawNs);
-  groups.push({entries:ns.map(n=>({number:keyNum(n),value:v1})),label:ns.join(' ')+'='+ns.length+'×'+v1+'='+(ns.length*v1)});
+  groups.push({entries:ns.map(n=>({number:keyNum(n),value:effVal})),label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)});
   occupied.push([m.index,bracketPalat.lastIndex]);
  }
 
