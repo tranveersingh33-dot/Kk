@@ -119,7 +119,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">नियम: <b>/50 palt 50</b>, <b>/50plt20</b>, <b>palat</b>, <b>writing</b> और <b>wp</b> में सीधे नंबर + पलट जुड़कर कुल काउंट से गुणा होंगे।</p>
+  <p class="hint">नियम: <b>/50 palt 50</b>, <b>/50plt20</b>, <b>palat</b>, <b>writing</b> और <b>wp</b> में सीधे नंबर + अलग पलट जुड़कर कुल काउंट से गुणा होंगे।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -255,7 +255,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
     <li>SUBMIT / CALCULATE दबाकर Calculation Result और Grand Total देखें।</li>
-    <li><code>20.11.94./50 palt 50</code> → <code>20.11.94.02.11.49=6×100=600</code></li>
+    <li><code>20.11.94./50 palt 50</code> → <code>20.11.94.02.49=5×100=500</code></li>
     <li><code>22.13/25 wp</code> → <code>22.13.31=3×25=75</code></li>
     <li><code>92.93.95/50plt20</code> → <code>92.93.95.29.39.59=6×70=420</code></li>
     <li>ADD TO LEDGER + UPDATE BOARD दबाने पर नंबर और पॉइंट Ledger में सेव होंगे और Board अपडेट होगा।</li>
@@ -284,16 +284,17 @@ function normalizeRepeatedDigits(ns){
  return out;
 }
 
-function expandWithReverse(ns, includeSame=true){
+function expandWithReverse(ns, includeSame=false){
  let base=normalizeRepeatedDigits(ns);
- let revs=[];
+ let combined=[...base];
  base.forEach(n=>{
   if(n.length===2){
    let rev=n[1]+n[0];
-   if(rev!==n || includeSame)revs.push(rev);
+   if(rev!==n && !combined.includes(rev))combined.push(rev);
+   else if(includeSame && !combined.includes(rev))combined.push(rev);
   }
  });
- return [...base,...revs];
+ return combined;
 }
 
 function parseLine(line,wpMode){
@@ -310,7 +311,7 @@ function parseLine(line,wpMode){
   let mode=(m[5]||'').toLowerCase().replace(/\s+/g,'');
 
   if(kw){
-   let combined=expandWithReverse(rawNs,true);
+   let combined=expandWithReverse(rawNs,false);
    let totalVal=Number((v1+v2).toFixed(8));
    groups.push({
     numbers:combined,
@@ -322,14 +323,7 @@ function parseLine(line,wpMode){
   }
 
   if(mode==='wp'){
-   let base=normalizeRepeatedDigits(rawNs);
-   let combined=[...base];
-   base.forEach(n=>{
-    if(n.length===2){
-     let rev=n[1]+n[0];
-     if(rev!==n && !combined.includes(rev))combined.push(rev);
-    }
-   });
+   let combined=expandWithReverse(rawNs,false);
    groups.push({
     numbers:combined,
     value:v1,
@@ -351,7 +345,7 @@ function parseLine(line,wpMode){
   let ns=normalizeRepeatedDigits(nums(m[1]));
   if(!ns.length)continue;
   let vMain=Number(m[2]), vPalat=Number(m[3]);
-  let palatNs=ns.filter(n=>n.length===2).map(n=>n[1]+n[0]);
+  let palatNs=ns.filter(n=>n.length===2 && n[1]+n[0]!==n).map(n=>n[1]+n[0]);
   groups.push({numbers:ns,value:vMain,label:ns.join(' ')+'='+ns.length+'×'+vMain+'='+(ns.length*vMain)});
   if(palatNs.length && vPalat>0){
    groups.push({numbers:palatNs,value:vPalat,label:palatNs.join(' ')+'='+palatNs.length+'×'+vPalat+'='+(palatNs.length*vPalat)});
