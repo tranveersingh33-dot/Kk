@@ -95,7 +95,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="20.11.94 49(50 palt 50
+  <textarea id="message" placeholder="All joda(5
+20.11.94 49(50 palt 50
 22.33.13 31(25  wp
 45(20plt10
 92.93.95(50plt20
@@ -110,7 +111,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">ब्रैकेट <b>(</b> से पहले के सिंबल व फ़ालतू टेक्स्ट हट जाते हैं। <b>wp</b> में जोड़े की वैल्यू वही और बाकी नंबरों की वैल्यू दो गुना होती है।</p>
+  <p class="hint"><b>All joda(5</b> लिखने पर <b>11 22 33 44 55 66 77 88 99 00=10×5=50</b> की गणना होती है। ब्रैकेट <b>(</b> से पहले के सिंबल व फ़ालतू टेक्स्ट हट जाते हैं।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -240,8 +241,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <h2>Help / इस्तेमाल कैसे करें</h2>
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li>ब्रैकेट <code>(</code> से पहले के सिंबल और फ़ालतू टेक्स्ट अपने-आप हट जाते हैं।</li>
-    <li><code>wp</code> में जोड़े की वैल्यू वही और बाकी नंबरों की वैल्यू दो गुना होती है।</li>
+    <li><b>All joda(5</b> लिखने पर 11 से 00 तक के जोड़े अपने-आप गिने जाते हैं।</li>
+    <li>ब्रैकेट <code>(</code> से पहले के सिंबल और फ़ालतू टेक्स्ट हटकर <code>NOT MULTIPLIED / UNCALCULATED LIST</code> में दिखते हैं।</li>
   </ol>
 </section>
 </main>
@@ -267,7 +268,7 @@ function cleanBeforeBracket(rawLine){
   let noSym=before.replace(SYMBOL_RE,' ');
   let kept=[];
   noSym.split(/\s+/).filter(Boolean).forEach(tok=>{
-   if(/^\d+$/.test(tok)||/^(?:andar|bahar|ya|a|b|ab|into|intu|palt|plt|palat|writing|wp|write|joda|cut|jodacut|jc)$/i.test(tok)){
+   if(/^\d+$/.test(tok)||/^(?:all|joda|andar|bahar|ya|a|b|ab|into|intu|palt|plt|palat|writing|wp|write|cut|jodacut|jc)$/i.test(tok)){
     kept.push(tok);
    }else{
     removedText.push(tok);
@@ -322,9 +323,22 @@ function parseLine(rawLine){
   unmultipliedParts.push('Removed text: '+removedText.join(' '));
  }
 
+ // -1. All joda Rule: All joda(5 -> 11 22 33 44 55 66 77 88 99 00=10×5=50
+ const allJodaRe=/\ball\s+joda\s*[/(]\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ while((m=allJodaRe.exec(line))!==null){
+  let v=Number(m[1]);
+  let jodas=['11','22','33','44','55','66','77','88','99','00'];
+  groups.push({
+   entries:jodas.map(n=>({number:keyNum(n),value:v})),
+   label:jodas.join(' ')+'='+jodas.length+'×'+v+'='+(jodas.length*v)
+  });
+  occupied.push([m.index,allJodaRe.lastIndex]);
+ }
+
  // 0. Haruf / AB Rule
  const harufRe=/((?:\d+(?:\s+\d+)*))\s+(?:(andar|bahar)(?:\s+ya\s+[ab])?|(ab))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=harufRe.exec(line))!==null){
+  if(occupied.some(([a,b])=>m.index<b&&harufRe.lastIndex>a))continue;
   let rawNs=normalizeRepeatedDigits(nums(m[1]),true);
   if(!rawNs.length)continue;
   let v=Number(m[4]),isAB=Boolean(m[3]);
@@ -428,7 +442,7 @@ function parseLine(rawLine){
  occupied.forEach(([a,b])=>{for(let i=Math.max(0,a);i<Math.min(chars.length,b);i++)chars[i]=' '});
  let remainder=chars.join('')
   .replace(/[()[\]{}]/g,' ')
-  .replace(/\b(?:joda\s*cut|jodacut|jc|write|writing|palt|plt|palat|wp|andar|bahar|ya|a|b|ab|into|intu)\b/gi,' ')
+  .replace(/\b(?:all\s+joda|joda\s*cut|jodacut|jc|write|writing|palt|plt|palat|wp|andar|bahar|ya|a|b|ab|into|intu)\b/gi,' ')
   .replace(/\s+/g,' ')
   .trim();
  if(remainder)unmultipliedParts.push(remainder);
