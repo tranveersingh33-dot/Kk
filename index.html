@@ -111,7 +111,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint"><b>All joda(5</b> लिखने पर <b>11 22 33 44 55 66 77 88 99 00=10×5=50</b> की गणना होती है। ब्रैकेट <b>(</b> से पहले के सिंबल व फ़ालतू टेक्स्ट हट जाते हैं।</p>
+  <p class="hint">एक ही अंक के बार-बार आने पर (जैसे <b>444 9999(10</b>) उसे <b>44 99=2×10=20</b> गिना जाता है। <b>All joda(5</b> पर 11 से 00 तक की गणना होती है।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -241,8 +241,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <h2>Help / इस्तेमाल कैसे करें</h2>
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li><b>All joda(5</b> लिखने पर 11 से 00 तक के जोड़े अपने-आप गिने जाते हैं।</li>
-    <li>ब्रैकेट <code>(</code> से पहले के सिंबल और फ़ालतू टेक्स्ट हटकर <code>NOT MULTIPLIED / UNCALCULATED LIST</code> में दिखते हैं।</li>
+    <li>एक ही अंक के बार-बार आने पर (जैसे <b>444 9999(10</b>) उसे <b>44 99</b> गिना जाता है।</li>
+    <li><b>All joda(5</b> लिखने पर 11 से 00 तक की गणना होती है।</li>
   </ol>
 </section>
 </main>
@@ -280,25 +280,29 @@ function cleanBeforeBracket(rawLine){
  return {cleaned,removedText};
 }
 
+function collapseSameDigitToken(n){
+ if(n.length>=2&&new Set(n.split('')).size===1){
+  return n[0]+n[0];
+ }
+ return n;
+}
+
 function isJodaToken(n){
- return n.length===2&&n[0]===n[1];
+ let c=collapseSameDigitToken(n);
+ return c.length===2&&c[0]===c[1];
 }
 
 function normalizeRepeatedDigits(ns,keepDuplicates=false){
  let out=[];
  ns.forEach(n=>{
-  if(n.length>=2&&new Set(n.split('')).size===1){
-   let collapsed=n[0]+n[0];
-   if(keepDuplicates||!out.includes(collapsed))out.push(collapsed);
-  }else{
-   out.push(n);
-  }
+  let collapsed=collapseSameDigitToken(n);
+  if(keepDuplicates||!out.includes(collapsed))out.push(collapsed);
  });
  return out;
 }
 
 function reverseToken(n){
- return n.split('').reverse().join('');
+ return collapseSameDigitToken(n).split('').reverse().join('');
 }
 
 function generateDigitPairs(token,excludeSame=false){
@@ -407,7 +411,7 @@ function parseLine(rawLine){
    continue;
   }
 
-  if(rawNs.length===1&&rawNs[0].length>2){
+  if(rawNs.length===1&&rawNs[0].length>2&&new Set(rawNs[0].split('')).size>1){
    let ns=generateDigitPairs(rawNs[0],isCut);
    groups.push({
     entries:ns.map(n=>({number:keyNum(n),value:v1})),
