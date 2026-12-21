@@ -96,14 +96,13 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <ul style="padding-left:22px;line-height:1.65;margin-bottom:12px">
       <li><b>JANTRI BOARD:</b> 001–100 नंबर और उनकी वैल्यू।</li>
       <li><b>FINAL JANTRI:</b> नंबरों की कुल वैल्यू और Grand Total।</li>
-      <li><b>CALCULATED / TOTAL:</b> मैसेज कैलकुलेशन, रिज़ल्ट और Add to Ledger।</li>
+      <li><b>CALCULATED / TOTAL:</b> मैसेज कैलकुलेशन, रिज़ल्ट, uncalculated list और Add to Ledger।</li>
       <li><b>CURRENT LEDGER:</b> नंबर जोड़ना और हटाना।</li>
       <li><b>LIVE CALCULATOR:</b> सामान्य गणित (+, -, *, /, कोष्ठक) की तुरंत गणना।</li>
-      <li><b>MESSAGE COPY:</b> Find &amp; Replace और कॉपी। Find &amp; Replace बार-बार चलाया जा सकता है।</li>
+      <li><b>MESSAGE COPY:</b> Find &amp; Replace और कॉपी।</li>
       <li><b>JODI PASTE:</b> नंबर और पॉइंट जोड़ना।</li>
       <li><b>FROM–TO:</b> नंबरों की रेंज बनाना।</li>
       <li><b>PASSCODE, HELP, MORE / LESS, DELETE ALL और SEND TO:</b> अतिरिक्त सुविधाएँ।</li>
-      <li><b>WP, INTO, INTU, PALT, PALAT, PLT, WRITING, JODA CUT, ANDAR/A, BAHAR/B, AB:</b> गणना में शामिल हैं।</li>
     </ul>
   </div>
 </div>
@@ -126,7 +125,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint">नियम: <b>palt/plt/palat/writing</b>, <b>wp</b>, <b>joda cut</b> (जोड़ा कट), एक जैसे अंक (<code>444 9999</code>) और <b>andar/A</b>, <b>bahar/B</b>, <b>AB</b> सभी समर्थित हैं।</p>
+  <p class="hint">ब्रैकेट <b>(</b> से पहले के सभी सिंबल अपने-आप हट जाते हैं। जो टेक्स्ट या नंबर गुणा नहीं होगा वह नीचे <b>NOT MULTIPLIED / UNCALCULATED LIST</b> में दिखेगा।</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -136,11 +135,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   </div>
 </section>
 
-<!-- LIVE CALCULATOR पेज -->
 <section class="page panel hidden" id="liveCalcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>LIVE CALCULATOR</span></div>
   <h2>Live Calculator — सामान्य गणित</h2>
-  <p class="small">सामान्य गणित लिखें। उदाहरण: (100 + 70) * 3 या 50 + 40 + 30</p>
+  <p class="small">उदाहरण: (100 + 70) * 3 या 50 + 40 + 30</p>
   <textarea id="liveExpression" placeholder="अपना गणित यहाँ लिखें..." oninput="calculateLive()"></textarea>
   <div class="actions-2">
     <button class="blue" onclick="calculateLive()">CALCULATE</button>
@@ -148,13 +146,11 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   </div>
   <h3>Calculation Result</h3>
   <div id="liveResult" class="result" aria-live="polite">परिणाम अपने-आप यहाँ दिखाई देगा।</div>
-  <p class="small">+ जोड़, - घटाव, * गुणा, / भाग और ( ) कोष्ठक इस्तेमाल करें।</p>
 </section>
 
 <section class="page panel hidden" id="boardPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>JANTRI BOARD</span></div>
   <h2>Jantri Board — Number / Value</h2>
-  <p>Calculation Result से preview value अपने-आप दिखेगी। Ledger में सेव की गई वैल्यू भी जुड़ती है।</p>
   <div class="row">
     <input id="boardFrom" type="number" value="1" min="0" max="999">
     <input id="boardTo" type="number" value="100" min="1" max="999">
@@ -225,9 +221,9 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <button class="blue" onclick="removeSymbols()">REMOVE SYMBOLS</button>
     <button class="green" onclick="useInCalculator()">USE IN CALCULATOR</button>
   </div>
-  <textarea id="cleanMessage" placeholder="यहाँ मैसेज पेस्ट करें। Find & Replace बार-बार चला सकते हैं।"></textarea>
+  <textarea id="cleanMessage" placeholder="यहाँ मैसेज पेस्ट करें।"></textarea>
   <button class="green" style="width:100%" onclick="copyClean()">COPY MESSAGE</button>
-  <div id="replaceStatus" class="result">Find & Replace का टेक्स्ट यहाँ दिखेगा।</div>
+  <div id="replaceStatus" class="result">Find & Replace का स्टेटस यहाँ दिखेगा।</div>
 </section>
 
 <section class="page panel hidden" id="jodiPage">
@@ -253,7 +249,6 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <input id="newPass" type="password" placeholder="नया पासकोड">
   <button class="blue" style="width:100%" onclick="savePass()">SAVE PASSCODE</button>
   <div id="passStatus" class="result"></div>
-  <p class="small">यह सरल पासकोड केवल इस पेज के खुले रहने तक रखा जाता है।</p>
 </section>
 
 <section class="page panel hidden" id="helpPage">
@@ -261,16 +256,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <h2>Help / इस्तेमाल कैसे करें</h2>
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li>SUBMIT / CALCULATE दबाकर Calculation Result और Grand Total देखें।</li>
-    <li><code>20.11.94(50 palt 50</code> → <code>20.11.94.02.49=5×100=500</code></li>
-    <li><code>22.13(25 wp</code> → <code>22.13.31=3×25=75</code></li>
-    <li><code>45(20plt10</code> → <code>45 54(30=1×30=30</code></li>
-    <li><code>92.93.95(50plt20</code> → <code>92.93.95.29.39.59=6×70=420</code></li>
-    <li><code>123456(10 joda cut</code> → <code>11 22 33 44 55 66</code> कटकर 30 जोड़ियाँ (<code>30×10=300</code>)</li>
-    <li><code>444 9999 (10</code> → <code>44 99=2×10=20</code></li>
-    <li><code>2222 222 andar ya A(10</code> → <code>22 22=2×10=20</code></li>
-    <li><code>4444 222 bahar ya B(10</code> → <code>44 22=2×10=20</code></li>
-    <li><code>444 AB(10</code> → <code>44 44=2×10=10</code></li>
+    <li>ब्रैकेट <code>(</code> से पहले के सभी सिंबल अपने-आप हट जाते हैं।</li>
+    <li>जो टेक्स्ट या नंबर गुणा नहीं होगा वह <code>NOT MULTIPLIED / UNCALCULATED LIST</code> में दिखेगा।</li>
   </ol>
 </section>
 </main>
@@ -281,7 +268,33 @@ function loginApp(event){event.preventDefault();const name=$('loginName').value.
 const $=id=>document.getElementById(id);
 function navigate(id){if(currentPage!==id)historyPages.push(currentPage);$('homePage').classList.add('hidden');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');currentPage=id;window.scrollTo(0,0)}
 function goBack(){let prev=historyPages.pop()||'homePage';$('homePage').classList.toggle('hidden',prev!=='homePage');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));if(prev!=='homePage')$(prev).classList.remove('hidden');currentPage=prev;window.scrollTo(0,0)}
-function keyNum(n){return String(n).padStart(3,'0')}function nums(s){return s.match(/\d+/g)||[]}
+function keyNum(n){return String(n).padStart(3,'0')}
+function nums(s){return s.match(/\d+/g)||[]}
+
+const SYMBOL_RE = /[,.!"':;/\-+#%×_`•°–—<>\[\]{}?|\\=*@$^&~]/g;
+
+function cleanSymbols(s){
+  return (s||'').replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim();
+}
+
+function cleanBeforeBracket(rawLine){
+  let removedText = [];
+  let cleaned = rawLine.replace(/([^(\n]*)\(/g, (full, before) => {
+    let noSym = before.replace(SYMBOL_RE,' ');
+    let kept = [];
+    let tokens = noSym.split(/\s+/).filter(Boolean);
+    tokens.forEach(tok => {
+      if(/^\d+$/.test(tok) || /^(?:andar|bahar|ya|a|b|ab|into|intu|palt|plt|palat|writing|wp|write|joda|cut|jodacut|jc)$/i.test(tok)){
+        kept.push(tok);
+      } else {
+        removedText.push(tok);
+      }
+    });
+    return kept.join(' ') + '(';
+  });
+  cleaned = cleaned.replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim();
+  return { cleaned, removedText };
+}
 
 function normalizeRepeatedDigits(ns, keepDuplicates=false){
  let out=[];
@@ -324,11 +337,15 @@ function hasJodaCut(text){
  return /\b(?:joda\s*cut|jodacut|jc|write)\b/i.test(text||'');
 }
 
-function parseLine(line,wpMode){
+function parseLine(rawLine,wpMode){
  let groups=[],occupied=[],m;
+ const { cleaned: line, removedText } = cleanBeforeBracket(rawLine);
+ if(removedText.length){
+  unmultipliedParts.push('Removed text: ' + removedText.join(' '));
+ }
 
  // 0. Haruf / AB Rule: 2222 222 andar ya A(10, 4444 222 bahar ya B(10, 444 AB(10
- const harufRe=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))\s+(?:(andar|bahar)(?:\s+ya\s+[ab])?|(ab))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ const harufRe=/((?:\d+(?:\s+\d+)*))\s+(?:(andar|bahar)(?:\s+ya\s+[ab])?|(ab))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=harufRe.exec(line))!==null){
   let rawNs=normalizeRepeatedDigits(nums(m[1]),true);
   if(!rawNs.length)continue;
@@ -346,14 +363,14 @@ function parseLine(line,wpMode){
  }
 
  // 1. Slash / Bracket Palat / Writing / WP / Joda Cut
- const bracketPalat=/((?:\d+(?:[\s,.;:/\\|#=_-]+\d+)*))[.\s]*[/(]\s*(\d+(?:\.\d+)?)\s*([^)\n]*)\)?/gi;
+ const bracketPalat=/((?:\d+(?:\s+\d+)*))\s*[/(]\s*(\d+(?:\.\d+)?)\s*([^)\n]*)\)?/gi;
  while((m=bracketPalat.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && bracketPalat.lastIndex>a))continue;
   let rawNs=nums(m[1]);
   if(!rawNs.length)continue;
   let v1=Number(m[2]);
   let tail=(m[3]||'').trim();
-  let palatMatch=tail.match(/(palt|plt|palat|writing)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/i);
+  let palatMatch=tail.match(/(palt|plt|palat|writing)\s*(\d+(?:\.\d+)?)/i);
   let isWp=/\bwp\b/i.test(tail);
   let isCut=hasJodaCut(tail) || hasJodaCut(line);
 
@@ -411,9 +428,9 @@ function parseLine(line,wpMode){
  while((m=ir.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b && ir.lastIndex>a))continue;
   let pos=m.index,end=ir.lastIndex,left=line.slice(0,pos),right=line.slice(end),ns=[],v=null,start=pos,finish=end;
-  let lm=left.match(/((?:\d+)(?:[\s,.;:/\\|#=_-]+\d+)*)\s*[:=,;-]*\s*$/);
-  let rmPlat=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat|writing)\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/i);
-  let rm=right.match(/^\s*[:=,;-]*\s*(\d+(?:\.\d+)?)/);
+  let lm=left.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
+  let rmPlat=right.match(/^\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat|writing)\s*(\d+(?:\.\d+)?)/i);
+  let rm=right.match(/^\s*(\d+(?:\.\d+)?)/);
   if(lm && rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=pos-lm[0].length;finish=end+rmPlat[0].length}
   else if(lm && rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length}
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
@@ -423,21 +440,28 @@ function parseLine(line,wpMode){
 
  let chars=line.split('');
  occupied.forEach(([a,b])=>{for(let i=Math.max(0,a);i<Math.min(chars.length,b);i++)chars[i]=' '});
- let remainder=chars.join('').replace(/[()[\]{}.,;:|/\\\-_=+*#]+/g,' ').replace(/\b(?:joda\s*cut|jodacut|jc|write|writing)\b/gi,' ').replace(/\s+/g,' ').trim();
+ let remainder=chars.join('')
+  .replace(/[()[\]{}]/g,' ')
+  .replace(/\b(?:joda\s*cut|jodacut|jc|write|writing|palt|plt|palat|wp|andar|bahar|ya|a|b|ab|into|intu)\b/gi,' ')
+  .replace(/\s+/g,' ')
+  .trim();
  if(remainder)unmultipliedParts.push(remainder);
  return groups
 }
 
 function calculate(){
  previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
- $('message').value.split(/\n/).forEach(l=>previewGroups.push(...parseLine(l,false)));
+ $('message').value.split(/\n/).forEach(l=>{if(l.trim())previewGroups.push(...parseLine(l,false))});
  let total=0,lines=[];
  previewGroups.forEach(g=>{
   let t=(typeof g.totalOverride==='number')?g.totalOverride:(g.numbers.length*g.value);
   total+=t;
   lines.push(g.label || (g.numbers.join(' ')+'='+g.numbers.length+'×'+g.value+'='+t));
  });
- if(unmultipliedParts.length){lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');unmultipliedParts.forEach((x,i)=>lines.push((i+1)+'. '+x))}
+ if(unmultipliedParts.length){
+  lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');
+  unmultipliedParts.forEach((x,i)=>lines.push((i+1)+'. '+x));
+ }
  if(parseErrors.length)lines.push('\nERRORS:',...parseErrors);
  lines.push('--------------------','GROUPS = '+previewGroups.length,'GRAND TOTAL = '+total);
  $('calcResult').textContent=lines.join('\n');renderBoard()
@@ -453,9 +477,11 @@ function addJodi(){let ns=nums($('jodiInput').value),v=Number($('jodiValue').val
 function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];previewGroups=[];palatNotes=[];selected.clear();$('message').value='';$('calcResult').textContent='Calculation result yahan aayega.';renderLedger()}}
 function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];renderLedger()}}function clearResult(){previewGroups=[];unmultipliedParts=[];palatNotes=[];$('calcResult').textContent='Calculation result yahan aayega.';renderBoard()}function closeInput(){$('message').value=''}
 function pasteText(){navigator.clipboard?.readText().then(t=>{if(t)$('message').value=t}).catch(()=>alert('Message box में long-press करके Paste करें।'))}
-function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('cleanMessage');if(!f){$('replaceStatus').textContent='Find में टेक्स्ट लिखें।';return}let c=b.value.split(f).length-1;if(!c){$('replaceStatus').textContent='यह टेक्स्ट नहीं मिला।';return}b.value=b.value.split(f).join(r);$('replaceStatus').textContent=c+' बदलाव किए गए। अगली बार नए टेक्स्ट पर फिर काम करेगा।'}
-function removeSymbols(){$('cleanMessage').value=$('cleanMessage').value.replace(/[.,/\\=*_#@%:;"'!?+–—-]/g,' ');$('replaceStatus').textContent='सिंबल हटाए गए।'}function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('calcPage')}
-async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessage').value);$('replaceStatus').textContent='मैसेज कॉपी हो गया।'}catch(e){$('cleanMessage').select();document.execCommand('copy')}}async function copyResult(){try{await navigator.clipboard.writeText($('calcResult').textContent);alert('Result कॉपी हो गया।')}catch(e){alert('Result को चुनकर कॉपी करें।')}}
+function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('cleanMessage');if(!f){$('replaceStatus').textContent='Find में टेक्स्ट लिखें।';return}let c=b.value.split(f).length-1;if(!c){$('replaceStatus').textContent='यह टेक्स्ट नहीं मिला।';return}b.value=b.value.split(f).join(r);$('replaceStatus').textContent=c+' बदलाव किए गए।'}
+function removeSymbols(){$('cleanMessage').value=cleanSymbols($('cleanMessage').value);$('replaceStatus').textContent='सभी सिंबल हटा दिए गए।'}
+function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('calcPage')}
+async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessage').value);$('replaceStatus').textContent='मैसेज कॉपी हो गया।'}catch(e){$('cleanMessage').select();document.execCommand('copy')}}
+async function copyResult(){try{await navigator.clipboard.writeText($('calcResult').textContent);alert('Result कॉपी हो गया।')}catch(e){alert('Result को चुनकर कॉपी करें।')}}
 function makeRange(){let a=Number($('rangeFrom').value),b=Number($('rangeTo').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>999){alert('सही From–To भरें।');return}$('rangeResult').textContent=Array.from({length:b-a+1},(_,i)=>keyNum(a+i)).join(', ')}
 function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
 async function shareData(){let text=$('finalText').textContent+'\nGRAND TOTAL: '+$('grandTotal').textContent;if(navigator.share){try{await navigator.share({title:'Jantri Ledger',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('डेटा कॉपी हो गया।')}catch(e){alert(text)}}}
