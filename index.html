@@ -95,7 +95,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="26(100) 62(10)
+  <textarea id="message" placeholder="34 56 78 into 10
+45 87 intu 10
+23 12 rs 10
+26(100) 62(10)
 41(150) 88 14(10)
 57 89 (10 67 44 56(10
 60 36 55(600 palat 400
@@ -116,7 +119,7 @@ All joda(5
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="hint"><b>26(100) 62(10)</b> aur <b>41(150) 88 14(10)</b> jaise har band ya khule bracket <b>(</b> ka alag-alag multiply hoga. <b>palat</b>/<b>plt</b>/<b>palt</b>/<b>writing</b> mein jode ka alag palat nahi banta.</p>
+  <p class="hint"><b>into</b>, <b>intu</b>, <b>rs</b> aur <b>(</b> brackets se alag-alag multiply hoga. <b>palat</b>/<b>plt</b>/<b>palt</b>/<b>writing</b> mein jode ka alag palat nahi banta.</p>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
   <div class="actions">
@@ -246,7 +249,7 @@ All joda(5
   <h2>Help / इस्तेमाल कैसे करें</h2>
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li><b>26(100) 62(10)</b> या <b>41(150) 88 14(10)</b> जैसे हर ब्रैकेट का अलग गुणा होगा।</li>
+    <li><b>into</b>, <b>intu</b>, <b>rs</b> aur <b>(</b> brackets se alag-alag multiply hoga.</li>
     <li><b>palat</b>/<b>plt</b>/<b>palt</b>/<b>writing</b> में जोड़े का अलग पलट नहीं बनता और पलट की वैल्यू वही रहती है।</li>
   </ol>
 </section>
@@ -273,7 +276,7 @@ function cleanBeforeBracket(rawLine){
   let noSym=before.replace(SYMBOL_RE,' ');
   let kept=[];
   noSym.split(/\s+/).filter(Boolean).forEach(tok=>{
-   if(/^\d+$/.test(tok)||/^(?:all|joda|andar|bahar|ya|a|b|ab|into|intu|palt|plt|palat|writing|wp|write|cut|jodacut|jc)$/i.test(tok)){
+   if(/^\d+$/.test(tok)||/^(?:all|joda|andar|bahar|ya|a|b|ab|into|intu|rs|palt|plt|palat|writing|wp|write|cut|jodacut|jc)$/i.test(tok)){
     kept.push(tok);
    }else{
     removedText.push(tok);
@@ -368,7 +371,7 @@ function parseLine(rawLine){
   occupied.push([m.index,harufRe.lastIndex]);
  }
 
- // 1. Multi-bracket / Closed Bracket e.g. 26(100) 62(10), 41(150) 88 14(10) / Slash Palat / Writing / WP / Joda Cut / AB
+ // 1. Multi-bracket / Closed Bracket / Slash Palat / Writing / WP / Joda Cut / AB
  const bracketRe=/[/(]\s*(\d+(?:\.\d+)?)\s*([^()\n]*?)(?=[/(]|$|\)|\n)\)?(?:\s*(ab))?/gi;
  while((m=bracketRe.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index>=a&&m.index<b))continue;
@@ -384,7 +387,6 @@ function parseLine(rawLine){
   let rawNs=nums(lm[1]);
   let v1=Number(m[1]),tail=(m[2]||'').trim();
 
-  // Agar tail mein agle group ke numbers hon (jaise "10 67 44 56"), to sirf keyword wala hissa tail rakhein
   let cleanEndOffset=0;
   let kwMatch=tail.match(/^((?:(?:palt|plt|palat|writing)\s*\d+(?:\.\d+)?|\bwp\b|\bab\b|\bjoda\s*cut\b|\bjodacut\b|\bjc\b|\bwrite\b|\s)*)/i);
   let validTail=(kwMatch?kwMatch[1]:'').trim();
@@ -466,16 +468,18 @@ function parseLine(rawLine){
   occupied.push([start,endPos]);
  }
 
- // 2. INTO / INTU
- const ir=/\b(?:into|intu)\b/gi;
+ // 2. INTO / INTU / RS
+ const ir=/\b(?:into|intu|rs)\b/gi;
  while((m=ir.exec(line))!==null){
   if(occupied.some(([a,b])=>m.index<b&&ir.lastIndex>a))continue;
-  let pos=m.index,end=ir.lastIndex,left=line.slice(0,pos),right=line.slice(end),ns=[],v=null,start=pos,finish=end;
-  let lm=left.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
+  let prevEnd=findPrevFreeEnd(occupied,m.index);
+  let sliceLeft=line.slice(prevEnd,m.index);
+  let right=line.slice(ir.lastIndex),ns=[],v=null,start=m.index,finish=ir.lastIndex;
+  let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
   let rmPlat=right.match(/^\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat|writing)\s*(\d+(?:\.\d+)?)/i);
   let rm=right.match(/^\s*(\d+(?:\.\d+)?)/);
-  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=pos-lm[0].length;finish=end+rmPlat[0].length}
-  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=pos-lm[0].length;finish=end+rm[0].length}
+  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rmPlat[0].length}
+  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rm[0].length}
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
    occupied.push([start,finish]);
    groups.push({entries:ns.map(n=>({number:keyNum(n),value:v})),label:ns.join(' ')+'='+ns.length+'×'+v+'='+(ns.length*v)});
@@ -486,7 +490,7 @@ function parseLine(rawLine){
  occupied.forEach(([a,b])=>{for(let i=Math.max(0,a);i<Math.min(chars.length,b);i++)chars[i]=' '});
  let remainder=chars.join('')
   .replace(/[()[\]{}]/g,' ')
-  .replace(/\b(?:all\s+joda|joda\s*cut|jodacut|jc|write|writing|palt|plt|palat|wp|andar|bahar|ya|a|b|ab|into|intu)\b/gi,' ')
+  .replace(/\b(?:all\s+joda|joda\s*cut|jodacut|jc|write|writing|palt|plt|palat|wp|andar|bahar|ya|a|b|ab|into|intu|rs)\b/gi,' ')
   .replace(/\s+/g,' ')
   .trim();
  if(remainder)unmultipliedParts.push(remainder);
