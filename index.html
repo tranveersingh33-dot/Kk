@@ -20,17 +20,18 @@ textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-column
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.actions button{min-height:50px}
 .actions-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.actions-2 button{min-height:46px}
 .result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:9px;padding:13px;line-height:1.45;min-height:48px}
-.calc-chart-wrap{overflow-x:auto;margin:10px 0 14px;background:#fff;border:1px solid #111}
-.calc-chart{width:100%;border-collapse:collapse;min-width:460px;background:#fff}
-.calc-chart th,.calc-chart td{border:1.5px solid #111;padding:8px 10px;font-size:14px;color:#111}
-.calc-chart th{text-align:center;font-weight:700;background:#fff}
-.calc-chart td.sno{text-align:right;width:72px;font-variant-numeric:tabular-nums}
+.calc-chart-wrap{overflow-x:auto;margin:8px 0 12px;background:#fff;border:1px solid #111}
+.calc-chart{width:100%;border-collapse:collapse;min-width:340px;background:#fff}
+.calc-chart th,.calc-chart td{border:1px solid #111;padding:4px 5px;font-size:11px;line-height:1.2;color:#111}
+.calc-chart th{text-align:center;font-weight:700;background:#eef1f4}
+.calc-chart td.sno{text-align:right;width:36px;font-variant-numeric:tabular-nums}
+.calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8}
 .calc-chart td.num{text-align:left;word-break:break-word}
-.calc-chart td.mul{text-align:left;white-space:nowrap;width:120px}
-.calc-chart td.tot{text-align:right;width:95px;font-variant-numeric:tabular-nums}
-.calc-chart tr.folder-row td{background:#eef4fb;font-weight:800;color:var(--navy);text-align:left}
-.calc-chart tr.folder-sub td{background:#f7fbf7;font-weight:700;text-align:right}
-.calc-chart tr.empty-row td{height:34px}
+.calc-chart td.mul{text-align:left;white-space:nowrap;width:62px}
+.calc-chart td.tot{text-align:right;width:54px;font-variant-numeric:tabular-nums}
+.calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
+.calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:right}
+.calc-chart tr.empty-row td{height:22px}
 #board{background:#c4ddfa;border:2px solid #7bb4e7;padding:7px;border-radius:4px}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;min-height:0;padding:0;background:transparent;color:#101827;border:0;border-radius:0;font-size:10px}
@@ -115,24 +116,25 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>into</b>, <b>intu</b>, <b>rs</b> aur <b>(</b> brackets se alag-alag multiply hoga. Har folder ke hisab se neeche chart update hoga.</p>
+  <p class="small"><b>into</b>, <b>intu</b>, <b>rs</b> aur <b>(</b> brackets se alag-alag multiply hoga. Har folder ke hisab se compact chart update hoga.</p>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
       <thead>
         <tr>
-          <th style="width:72px">S.NO.</th>
+          <th>S.NO.</th>
+          <th>NOT MULTIPLIED / UNCALCULATED LIST</th>
           <th>NUMBER</th>
-          <th style="width:120px">MULTIPLY</th>
-          <th style="width:95px">TOTAL</th>
+          <th>MULTIPLY</th>
+          <th>TOTAL</th>
         </tr>
       </thead>
       <tbody id="calcChartBody">
-        <tr class="empty-row"><td class="sno">1</td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
-        <tr class="empty-row"><td class="sno">2</td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
-        <tr class="empty-row"><td class="sno">3</td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
-        <tr class="empty-row"><td class="sno">4</td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
-        <tr class="empty-row"><td class="sno">5</td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
+        <tr class="empty-row"><td class="sno">1</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
+        <tr class="empty-row"><td class="sno">2</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
+        <tr class="empty-row"><td class="sno">3</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
+        <tr class="empty-row"><td class="sno">4</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
+        <tr class="empty-row"><td class="sno">5</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
       </tbody>
     </table>
   </div>
@@ -265,7 +267,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
   <h2>Help / इस्तेमाल कैसे करें</h2>
   <ol style="padding-left:22px;line-height:1.7">
     <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li>Har folder ke hisab se S.NO. | NUMBER | MULTIPLY | TOTAL chart update hoga.</li>
+    <li>Har folder ke hisab se compact 5-column chart update hoga.</li>
     <li><b>into</b>, <b>intu</b>, <b>rs</b> aur <b>(</b> brackets se alag-alag multiply hoga.</li>
   </ol>
 </section>
@@ -365,11 +367,13 @@ function findPrevFreeEnd(occupied,pos){
 }
 
 function parseLine(rawLine,folder='GENERAL'){
- let groups=[],occupied=[],m;
+ let groups=[],occupied=[],lineUncalc=[],m;
  const bodyLine=stripMessageHeader(rawLine);
  const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine);
  if(removedText.length){
-  unmultipliedParts.push('['+folder+'] Removed text: '+removedText.join(' '));
+  const msg='Removed: '+removedText.join(' ');
+  lineUncalc.push(msg);
+  unmultipliedParts.push('['+folder+'] '+msg);
  }
 
  // -1. All joda Rule
@@ -411,6 +415,7 @@ function parseLine(rawLine,folder='GENERAL'){
   let sliceLeft=line.slice(prevEnd,m.index);
   let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
   if(!lm){
+   lineUncalc.push('Bracket: '+m[0]);
    unmultipliedParts.push('['+folder+'] Bracket value: '+m[0]);
    occupied.push([m.index,bracketRe.lastIndex]);
    continue;
@@ -531,7 +536,17 @@ function parseLine(rawLine,folder='GENERAL'){
   .replace(/\b(?:all\s+joda|joda\s*cut|jodacut|jc|write|writing|palt|plt|palat|wp|andar|bahar|ya|a|b|ab|into|intu|rs)\b/gi,' ')
   .replace(/\s+/g,' ')
   .trim();
- if(remainder)unmultipliedParts.push('['+folder+'] '+remainder);
+ if(remainder){
+  lineUncalc.push(remainder);
+  unmultipliedParts.push('['+folder+'] '+remainder);
+ }
+ if(lineUncalc.length){
+  if(groups.length){
+   groups[0].uncalcText=(groups[0].uncalcText?groups[0].uncalcText+' | ':'')+lineUncalc.join(' | ');
+  }else{
+   groups.push({folder,uncalcText:lineUncalc.join(' | '),numbersText:'',multiplyText:'',entries:[],totalOverride:0,label:''});
+  }
+ }
  return groups;
 }
 
@@ -547,7 +562,7 @@ function escapeHtml(s){
 function renderCalcChart(groups){
  const tbody=$('calcChartBody');
  if(!groups.length){
-  tbody.innerHTML=[1,2,3,4,5].map(i=>'<tr class="empty-row"><td class="sno">'+i+'</td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>').join('');
+  tbody.innerHTML=[1,2,3,4,5].map(i=>'<tr class="empty-row"><td class="sno">'+i+'</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>').join('');
   return;
  }
  const buckets=new Map();
@@ -558,16 +573,19 @@ function renderCalcChart(groups){
  });
  let html='';
  buckets.forEach((items,folder)=>{
-  html+='<tr class="folder-row"><td colspan="4">FOLDER: '+escapeHtml(folder)+'</td></tr>';
-  let folderSum=0;
-  items.forEach((g,idx)=>{
+  html+='<tr class="folder-row"><td colspan="5">FOLDER: '+escapeHtml(folder)+'</td></tr>';
+  let folderSum=0,sno=0;
+  items.forEach(g=>{
    const t=groupTotal(g);
-   folderSum+=t;
    const numText=g.numbersText||(g.entries||[]).map(e=>e.number).join(' ');
    const mulText=g.multiplyText||'';
-   html+='<tr><td class="sno">'+(idx+1)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+t+'</td></tr>';
+   const uncalcText=g.uncalcText||'';
+   if(!numText&&!mulText&&!uncalcText)return;
+   sno+=1;
+   folderSum+=t;
+   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(numText||mulText?t:'')+'</td></tr>';
   });
-  html+='<tr class="folder-sub"><td colspan="3">'+escapeHtml(folder)+' TOTAL</td><td class="tot">'+folderSum+'</td></tr>';
+  html+='<tr class="folder-sub"><td colspan="4">'+escapeHtml(folder)+' TOTAL</td><td class="tot">'+folderSum+'</td></tr>';
  });
  tbody.innerHTML=html;
 }
@@ -585,14 +603,14 @@ function calculate(){
  previewGroups.forEach(g=>{
   let t=groupTotal(g);
   total+=t;
-  lines.push('['+(g.folder||'GENERAL')+'] '+g.label);
+  if(g.label)lines.push('['+(g.folder||'GENERAL')+'] '+g.label);
  });
  if(unmultipliedParts.length){
   lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');
   unmultipliedParts.forEach((x,i)=>lines.push((i+1)+'. '+x));
  }
  if(parseErrors.length)lines.push('\nERRORS:',...parseErrors);
- lines.push('--------------------','GROUPS = '+previewGroups.length,'GRAND TOTAL = '+total);
+ lines.push('--------------------','GROUPS = '+previewGroups.filter(g=>g.label).length,'GRAND TOTAL = '+total);
  $('calcResult').textContent=lines.join('\n');renderBoard();
 }
 function addToLedger(){if(!previewGroups.length)calculate();if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}previewGroups.forEach(g=>(g.entries||[]).forEach(e=>ledger.push({number:e.number,value:e.value})));previewGroups=[];palatNotes=[];renderCalcChart([]);renderLedger();renderBoard();navigate('boardPage')}
