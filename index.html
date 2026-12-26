@@ -302,7 +302,82 @@ function stripMessageHeader(rawLine){
 
 function cleanBeforeBracket(rawLine){
  let removedText=[];
- let cleaned=rawLine.replace(/([^(\n]*)\(/g,(full,before)=>{ let noSym=before.replace(SYMBOL_RE,' '); let kept=[]; noSym.split(/\s+/).filter(Boolean).forEach(tok=>{ if(/^\d+$/.test(tok)\vert{}\vert{}/^(?:all\vert{}joda\vert{}andar\vert{}bahar\vert{}ya\vert{}a\vert{}b\vert{}ab\vert{}into\vert{}intu\vert{}rs\vert{}palt\vert{}plt\vert{}palat\vert{}writing\vert{}wp\vert{}write\vert{}cut\vert{}jodacut\vert{}jc)$/i.test(tok)){ kept.push(tok); }else{ removedText.push(tok); } }); return kept.join(' ')+'('; }); cleaned=cleaned.replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim(); return {cleaned,removedText}; }  function collapseSameDigitToken(n){ if(n.length>=2&&new Set(n.split('')).size===1){ return n[0]+n[0]; } return n; }  function isJodaToken(n){ let c=collapseSameDigitToken(n); return c.length===2&&c[0]===c[1]; }  function normalizeRepeatedDigits(ns,keepDuplicates=false){ let out=[]; ns.forEach(n=>{ let collapsed=collapseSameDigitToken(n); if(keepDuplicates\vert{}\vert{}!out.includes(collapsed))out.push(collapsed); }); return out; }  function reverseToken(n){ return collapseSameDigitToken(n).split('').reverse().join(''); }  function generateDigitPairs(token,excludeSame=false){ const digits=token.split(''),out=[]; for(const a of digits){ for(const b of digits){ if(excludeSame&&a===b)continue; out.push(a+b); } } return out; }  function hasJodaCut(text){ return /\b(?:joda\s*cut\vert{}jodacut\vert{}jc\vert{}write)\b/i.test(text\vert{}\vert{}''); }  function findPrevFreeEnd(occupied,pos){ let best=0; for(const [a,b] of occupied){ if(b<=pos&&b>best)best=b; } return best; }  function parseLine(rawLine,folder=''){ let groups=[],occupied=[],lineUncalc=[],m; const bodyLine=stripMessageHeader(rawLine); const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine); if(removedText.length){ const msg='Removed: '+removedText.join(' '); lineUncalc.push(msg); unmultipliedParts.push((folder?'['+folder+'] ':'')+msg); }   // -1. All joda Rule const allJodaRe=/\ball\s+joda\s*[/(]\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ let cleaned=rawLine.replace(/([^(\n]*)\(/g,(full,before)=>{
+  let noSym=before.replace(SYMBOL_RE,' ');
+  let kept=[];
+  noSym.split(/\s+/).filter(Boolean).forEach(tok=>{
+   if(/^\d+$/.test(tok)||/^(?:all|joda|andar|bahar|ya|a|b|ab|into|intu|rs|palt|plt|palat|writing|wp|write|cut|jodacut|jc)$/i.test(tok)){
+    kept.push(tok);
+   }else{
+    removedText.push(tok);
+   }
+  });
+  return kept.join(' ')+'(';
+ });
+ cleaned=cleaned.replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim();
+ return {cleaned,removedText};
+}
+
+function collapseSameDigitToken(n){
+ if(n.length>=2&&new Set(n.split('')).size===1){
+  return n[0]+n[0];
+ }
+ return n;
+}
+
+function isJodaToken(n){
+ let c=collapseSameDigitToken(n);
+ return c.length===2&&c[0]===c[1];
+}
+
+function normalizeRepeatedDigits(ns,keepDuplicates=false){
+ let out=[];
+ ns.forEach(n=>{
+  let collapsed=collapseSameDigitToken(n);
+  if(keepDuplicates||!out.includes(collapsed))out.push(collapsed);
+ });
+ return out;
+}
+
+function reverseToken(n){
+ return collapseSameDigitToken(n).split('').reverse().join('');
+}
+
+function generateDigitPairs(token,excludeSame=false){
+ const digits=token.split(''),out=[];
+ for(const a of digits){
+  for(const b of digits){
+   if(excludeSame&&a===b)continue;
+   out.push(a+b);
+  }
+ }
+ return out;
+}
+
+function hasJodaCut(text){
+ return /\b(?:joda\s*cut|jodacut|jc|write)\b/i.test(text||'');
+}
+
+function findPrevFreeEnd(occupied,pos){
+ let best=0;
+ for(const [a,b] of occupied){
+  if(b<=pos&&b>best)best=b;
+ }
+ return best;
+}
+
+function parseLine(rawLine,folder=''){
+ let groups=[],occupied=[],lineUncalc=[],m;
+ const bodyLine=stripMessageHeader(rawLine);
+ const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine);
+ if(removedText.length){
+  const msg='Removed: '+removedText.join(' ');
+  lineUncalc.push(msg);
+  unmultipliedParts.push((folder?'['+folder+'] ':'')+msg);
+ }
+
+ // -1. All joda Rule
+ const allJodaRe=/\ball\s+joda\s*[/(]\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=allJodaRe.exec(line))!==null){
   let v=Number(m[1]);
   let jodas=['11','22','33','44','55','66','77','88','99','00'];
@@ -491,16 +566,15 @@ function renderCalcChart(groups){
   return;
  }
  const buckets=new Map();
+ let autoFolderNum=0;
  groups.forEach(g=>{
-  const key=g.folder||'';
+  const key=g.folder||String(++autoFolderNum);
   if(!buckets.has(key))buckets.set(key,[]);
   buckets.get(key).push(g);
  });
  let html='';
  buckets.forEach((items,folder)=>{
-  if(folder){
-   html+='<tr class="folder-row"><td colspan="5">FOLDER: '+escapeHtml(folder)+'</td></tr>';
-  }
+  html+='<tr class="folder-row"><td colspan="5">FOLDER: '+escapeHtml(folder)+'</td></tr>';
   let folderSum=0,sno=0;
   items.forEach(g=>{
    const t=groupTotal(g);
@@ -512,7 +586,7 @@ function renderCalcChart(groups){
    folderSum+=t;
    html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(numText||mulText?t:'')+'</td></tr>';
   });
-  html+='<tr class="folder-sub"><td colspan="4">'+(folder?escapeHtml(folder)+' TOTAL':'TOTAL')+'</td><td class="tot">'+folderSum+'</td></tr>';
+  html+='<tr class="folder-sub"><td colspan="4">'+escapeHtml(folder)+' TOTAL</td><td class="tot">'+folderSum+'</td></tr>';
  });
  tbody.innerHTML=html;
 }
@@ -545,4 +619,28 @@ function calculate(){
 }
 function addToLedger(){if(!previewGroups.length)calculate();if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}previewGroups.forEach(g=>(g.entries||[]).forEach(e=>ledger.push({number:e.number,value:e.value})));previewGroups=[];palatNotes=[];renderCalcChart([]);renderLedger();renderBoard();navigate('boardPage')}
 function totals(preview=true){let o={};ledger.forEach(x=>o[x.number]=(o[x.number]||0)+x.value);if(preview)previewGroups.forEach(g=>(g.entries||[]).forEach(e=>{o[e.number]=(o[e.number]||0)+e.value}));return o}
-function renderBoard(){let a=Number($('boardFrom').value)\vert{}\vert{}1,b=Number($('boardTo').value)||100;if(a<0||b<a||b
+function renderBoard(){let a=Number($('boardFrom').value)||1,b=Number($('boardTo').value)||100;if(a<0||b<a||b>999||b-a>500){a=1;b=100}let vals=totals(true);$('board').innerHTML='';for(let i=a;i<=b;i++){let n=keyNum(i),el=document.createElement('button');el.className='tile'+(selected.has(n)?' selected':'');el.innerHTML='<strong>'+n+'</strong><span>'+(vals[n]||'')+'</span>';el.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderBoard()};$('board').appendChild(el)}$('points').textContent='POINTS: '+ledger.reduce((s,x)=>s+x.value,0)}
+function boardDone(){let n=$('boardNumber').value.trim(),v=Number($('boardAmount').value);if(!n||!Number.isFinite(v)||v<=0){alert('Number और Amount भरें।');return}ledger.push({number:keyNum(n),value:v});$('boardNumber').value='';$('boardAmount').value='';renderBoard();alert('Board और Ledger अपडेट हो गए।')}
+function selectAll(){for(let i=Number($('boardFrom').value)||1;i<=(Number($('boardTo').value)||100);i++)selected.add(keyNum(i));renderBoard()}function unselectAll(){selected.clear();renderBoard()}
+function renderLedger(){$('ledgerRows').innerHTML=ledger.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.number+'</td><td>'+x.value+'</td><td><button class="red" style="padding:6px" onclick="removeRow('+i+')">DELETE</button></td></tr>').join('');let sum=ledger.reduce((s,x)=>s+x.value,0);$('ledgerTotal').textContent=sum;$('grandTotal').textContent=sum;let o=totals(false);$('finalText').textContent=Object.keys(o).sort().map(n=>n+' = '+o[n]).join('\n')||'अभी कोई डेटा नहीं।';$('points').textContent='POINTS: '+sum;renderBoard()}
+function removeRow(i){ledger.splice(i,1);renderLedger()}function manualAdd(){let ns=nums($('manualNumber').value),v=Number($('manualValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और पॉइंट भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));$('manualNumber').value='';$('manualValue').value='';renderLedger()}
+function addJodi(){let ns=nums($('jodiInput').value),v=Number($('jodiValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और वैल्यू भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));renderLedger();navigate('ledgerPage')}
+function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];previewGroups=[];palatNotes=[];selected.clear();$('message').value='';$('calcResult').textContent='Calculation result yahan aayega.';renderCalcChart([]);renderLedger()}}
+function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];renderLedger()}}function clearResult(){previewGroups=[];unmultipliedParts=[];palatNotes=[];$('calcResult').textContent='Calculation result yahan aayega.';renderCalcChart([]);renderBoard()}function closeInput(){$('message').value=''}
+function pasteText(){navigator.clipboard?.readText().then(t=>{if(t)$('message').value=t}).catch(()=>alert('Message box में long-press करके Paste करें।'))}
+function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('cleanMessage');if(!f){$('replaceStatus').textContent='Find में टेक्स्ट लिखें।';return}let c=b.value.split(f).length-1;if(!c){$('replaceStatus').textContent='यह टेक्स्ट नहीं मिला।';return}b.value=b.value.split(f).join(r);$('replaceStatus').textContent=c+' बदलाव किए गए।'}
+function removeSymbols(){$('cleanMessage').value=cleanSymbols($('cleanMessage').value);$('replaceStatus').textContent='सभी सिंबल हटा दिए गए।'}
+function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('calcPage')}
+async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessage').value);$('replaceStatus').textContent='मैसेज कॉपी हो गया।'}catch(e){$('cleanMessage').select();document.execCommand('copy')}}
+async function copyResult(){try{await navigator.clipboard.writeText($('calcResult').textContent);alert('Result कॉपी हो गया।')}catch(e){alert('Result को चुनकर कॉपी करें।')}}
+function makeRange(){let a=Number($('rangeFrom').value),b=Number($('rangeTo').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>999){alert('सही From–To भरें।');return}$('rangeResult').textContent=Array.from({length:b-a+1},(_,i)=>keyNum(a+i)).join(', ')}
+function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
+async function shareData(){let text=$('finalText').textContent+'\nGRAND TOTAL: '+$('grandTotal').textContent;if(navigator.share){try{await navigator.share({title:'Jantri Ledger',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('डेटा कॉपी हो गया।')}catch(e){alert(text)}}}
+function savePass(){if(!$('newPass').value){$('passStatus').textContent='पासकोड लिखें।';return}passcode=$('newPass').value;$('newPass').value='';$('passStatus').textContent='पासकोड इस पेज के खुले रहने तक सेट है।'}
+function calculateLive(){const raw=$('liveExpression').value.trim(),out=$('liveResult');if(!raw){out.textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';return;}if(!/^[0-9+\-*/().%\s]+$/.test(raw)){out.textContent='केवल अंक और सामान्य गणितीय चिन्ह इस्तेमाल करें।';return;}try{const n=Function('"use strict";return ('+raw+')')();if(typeof n!=='number'||!Number.isFinite(n))throw 0;out.textContent='Expression: '+raw+'\nResult: '+Number(n.toFixed(8)).toString();}catch(e){out.textContent='गणना सही नहीं है। एक्सप्रेशन जाँचें।';}}
+function clearLiveCalc(){$('liveExpression').value='';$('liveResult').textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';}
+
+renderLedger();
+</script>
+</body>
+</html>
