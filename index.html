@@ -20,17 +20,18 @@ textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-column
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.actions button{min-height:50px}
 .actions-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.actions-2 button{min-height:46px}
 .result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:9px;padding:13px;line-height:1.45;min-height:48px}
-.calc-chart-wrap{overflow-x:auto;margin:8px 0 12px;background:#fff;border:1px solid #111}
+.calc-chart-wrap{overflow-x:auto;margin:8px 0 12px;background:#fff;border:1.5px solid #111}
 .calc-chart{width:100%;border-collapse:collapse;min-width:340px;background:#fff}
-.calc-chart th,.calc-chart td{border:1px solid #111;padding:4px 5px;font-size:11px;line-height:1.2;color:#111}
+.calc-chart th,.calc-chart td{border:1px solid #111;padding:4px 5px;font-size:11px;line-height:1.25;color:#111}
 .calc-chart th{text-align:center;font-weight:700;background:#eef1f4}
 .calc-chart td.sno{text-align:right;width:36px;font-variant-numeric:tabular-nums}
 .calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8}
 .calc-chart td.num{text-align:left;word-break:break-word}
 .calc-chart td.mul{text-align:left;white-space:nowrap;width:62px}
-.calc-chart td.tot{text-align:right;width:54px;font-variant-numeric:tabular-nums}
+.calc-chart td.tot{text-align:right;width:58px;font-variant-numeric:tabular-nums}
 .calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
 .calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:right}
+.calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:right;border-top:2px solid #111}
 .calc-chart tr.empty-row td{height:22px}
 #board{background:#c4ddfa;border:2px solid #7bb4e7;padding:7px;border-radius:4px}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
@@ -293,7 +294,7 @@ function detectFolderKey(rawLine,currentFolder){
  if(headerMatch)return headerMatch[1].toUpperCase();
  const folderMatch=rawLine.match(/\b(SG|FD|GB|GL|DS|GW|MR)\b(?=\s+\d)/i);
  if(folderMatch)return folderMatch[1].toUpperCase();
- return currentFolder||'GENERAL';
+ return currentFolder||'';
 }
 
 function stripMessageHeader(rawLine){
@@ -366,14 +367,14 @@ function findPrevFreeEnd(occupied,pos){
  return best;
 }
 
-function parseLine(rawLine,folder='GENERAL'){
+function parseLine(rawLine,folder=''){
  let groups=[],occupied=[],lineUncalc=[],m;
  const bodyLine=stripMessageHeader(rawLine);
  const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine);
  if(removedText.length){
   const msg='Removed: '+removedText.join(' ');
   lineUncalc.push(msg);
-  unmultipliedParts.push('['+folder+'] '+msg);
+  unmultipliedParts.push((folder?'['+folder+'] ':'')+msg);
  }
 
  // -1. All joda Rule
@@ -416,7 +417,7 @@ function parseLine(rawLine,folder='GENERAL'){
   let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
   if(!lm){
    lineUncalc.push('Bracket: '+m[0]);
-   unmultipliedParts.push('['+folder+'] Bracket value: '+m[0]);
+   unmultipliedParts.push((folder?'['+folder+'] ':'')+'Bracket value: '+m[0]);
    occupied.push([m.index,bracketRe.lastIndex]);
    continue;
   }
@@ -538,7 +539,7 @@ function parseLine(rawLine,folder='GENERAL'){
   .trim();
  if(remainder){
   lineUncalc.push(remainder);
-  unmultipliedParts.push('['+folder+'] '+remainder);
+  unmultipliedParts.push((folder?'['+folder+'] ':'')+remainder);
  }
  if(lineUncalc.length){
   if(groups.length){
@@ -566,15 +567,18 @@ function renderCalcChart(groups){
   return;
  }
  const buckets=new Map();
+ let autoFolderNum=0;
  groups.forEach(g=>{
-  const key=g.folder||'GENERAL';
+  const key=g.folder||String(++autoFolderNum);
   if(!buckets.has(key))buckets.set(key,[]);
   buckets.get(key).push(g);
  });
  let html='';
+ let sno=0;
+ let grandSum=0;
  buckets.forEach((items,folder)=>{
   html+='<tr class="folder-row"><td colspan="5">FOLDER: '+escapeHtml(folder)+'</td></tr>';
-  let folderSum=0,sno=0;
+  let folderSum=0;
   items.forEach(g=>{
    const t=groupTotal(g);
    const numText=g.numbersText||(g.entries||[]).map(e=>e.number).join(' ');
@@ -582,28 +586,35 @@ function renderCalcChart(groups){
    const uncalcText=g.uncalcText||'';
    if(!numText&&!mulText&&!uncalcText)return;
    sno+=1;
-   folderSum+=t;
-   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(numText||mulText?t:'')+'</td></tr>';
+   const hasCalc=Boolean(numText||mulText);
+   const rowTotal=hasCalc?t:0;
+   folderSum+=rowTotal;
+   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(hasCalc?rowTotal:'')+'</td></tr>';
   });
+  grandSum+=folderSum;
   html+='<tr class="folder-sub"><td colspan="4">'+escapeHtml(folder)+' TOTAL</td><td class="tot">'+folderSum+'</td></tr>';
  });
+ html+='<tr class="grand-total"><td colspan="4">GRAND TOTAL</td><td class="tot">'+grandSum+'</td></tr>';
  tbody.innerHTML=html;
 }
 
 function calculate(){
  previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
- let activeFolder='GENERAL';
+ let activeFolder='';
  $('message').value.split(/\n/).forEach(l=>{
   if(!l.trim())return;
   activeFolder=detectFolderKey(l,activeFolder);
   previewGroups.push(...parseLine(l,activeFolder));
  });
  renderCalcChart(previewGroups);
- let total=0,lines=[];
+ let total=0,lines=[],idx=0;
  previewGroups.forEach(g=>{
   let t=groupTotal(g);
   total+=t;
-  if(g.label)lines.push('['+(g.folder||'GENERAL')+'] '+g.label);
+  if(g.label){
+   idx+=1;
+   lines.push('['+(g.folder||idx)+'] '+g.label);
+  }
  });
  if(unmultipliedParts.length){
   lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');
