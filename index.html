@@ -18,6 +18,7 @@ h2{font-size:22px;margin:2px 0 15px}h3{margin:12px 0 8px;font-size:17px}
 input,textarea{font:inherit;width:100%;border:1px solid #c7d0d9;border-radius:9px;padding:12px;margin:4px 0 9px}
 textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.actions button{min-height:50px}
+.chart-actions{margin:8px 0 14px}
 .actions-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.actions-2 button{min-height:46px}
 .result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:9px;padding:13px;line-height:1.45;min-height:48px}
 .calc-chart-wrap{overflow-x:auto;margin:8px 0 12px;background:#fff;border:1.5px solid #111}
@@ -138,6 +139,11 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;
         <tr class="empty-row"><td class="sno">5</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
       </tbody>
     </table>
+  </div>
+  <div class="actions chart-actions">
+    <button class="green" onclick="copyChartResult()">COPY RESULT</button>
+    <button class="green" onclick="addToLedger()">ADD TO LEDGER + UPDATE BOARD</button>
+    <button class="red" onclick="clearResult()">CLEAR</button>
   </div>
   <h3>Calculation Result</h3>
   <div class="result" id="calcResult">Calculation result yahan aayega.</div>
@@ -560,6 +566,37 @@ function escapeHtml(s){
  return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 
+function buildChartText(groups){
+ if(!groups.length)return '';
+ const buckets=new Map();
+ groups.forEach(g=>{
+  const key=g.folder||'GENERAL';
+  if(!buckets.has(key))buckets.set(key,[]);
+  buckets.get(key).push(g);
+ });
+ let sno=0,grandSum=0,out=[];
+ buckets.forEach((items,folder)=>{
+  out.push('FOLDER: '+folder);
+  let folderSum=0;
+  items.forEach(g=>{
+   const t=groupTotal(g);
+   const numText=g.numbersText||(g.entries||[]).map(e=>e.number).join(' ');
+   const mulText=g.multiplyText||'';
+   const uncalcText=g.uncalcText||'';
+   if(!numText&&!mulText&&!uncalcText)return;
+   sno+=1;
+   const hasCalc=Boolean(numText||mulText);
+   const rowTotal=hasCalc?t:0;
+   folderSum+=rowTotal;
+   out.push(sno+'. '+(uncalcText?'['+uncalcText+'] ':'')+(numText?numText+' ':'')+(mulText?mulText+' ':'')+(hasCalc?'= '+rowTotal:''));
+  });
+  grandSum+=folderSum;
+  out.push(folder+' TOTAL = '+folderSum);
+ });
+ out.push('GRAND TOTAL = '+grandSum);
+ return out.join('\n');
+}
+
 function renderCalcChart(groups){
  const tbody=$('calcChartBody');
  if(!groups.length){
@@ -638,7 +675,9 @@ function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('c
 function removeSymbols(){$('cleanMessage').value=cleanSymbols($('cleanMessage').value);$('replaceStatus').textContent='सभी सिंबल हटा दिए गए।'}
 function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('calcPage')}
 async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessage').value);$('replaceStatus').textContent='मैसेज कॉपी हो गया।'}catch(e){$('cleanMessage').select();document.execCommand('copy')}}
-async function copyResult(){try{await navigator.clipboard.writeText($('calcResult').textContent);alert('Result कॉपी हो गया।')}catch(e){alert('Result को चुनकर कॉपी करें।')}}
+async function copyTextFallback(text,msg){try{await navigator.clipboard.writeText(text);alert(msg)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();alert(msg)}}
+async function copyChartResult(){const text=buildChartText(previewGroups)||$('calcResult').textContent;if(!text.trim()){alert('Copy karne ke liye koi chart data nahi hai.');return}await copyTextFallback(text,'Chart result copy ho gaya.')}
+async function copyResult(){await copyTextFallback($('calcResult').textContent,'Result कॉपी हो गया।')}
 function makeRange(){let a=Number($('rangeFrom').value),b=Number($('rangeTo').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>999){alert('सही From–To भरें।');return}$('rangeResult').textContent=Array.from({length:b-a+1},(_,i)=>keyNum(a+i)).join(', ')}
 function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
 async function shareData(){let text=$('finalText').textContent+'\nGRAND TOTAL: '+$('grandTotal').textContent;if(navigator.share){try{await navigator.share({title:'Jantri Ledger',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('डेटा कॉपी हो गया।')}catch(e){alert(text)}}}
