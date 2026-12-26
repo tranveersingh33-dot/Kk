@@ -293,7 +293,7 @@ function detectFolderKey(rawLine,currentFolder){
  if(headerMatch)return headerMatch[1].toUpperCase();
  const folderMatch=rawLine.match(/\b(SG|FD|GB|GL|DS|GW|MR)\b(?=\s+\d)/i);
  if(folderMatch)return folderMatch[1].toUpperCase();
- return currentFolder||'';
+ return currentFolder||'GENERAL';
 }
 
 function stripMessageHeader(rawLine){
@@ -366,14 +366,14 @@ function findPrevFreeEnd(occupied,pos){
  return best;
 }
 
-function parseLine(rawLine,folder=''){
+function parseLine(rawLine,folder='GENERAL'){
  let groups=[],occupied=[],lineUncalc=[],m;
  const bodyLine=stripMessageHeader(rawLine);
  const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine);
  if(removedText.length){
   const msg='Removed: '+removedText.join(' ');
   lineUncalc.push(msg);
-  unmultipliedParts.push((folder?'['+folder+'] ':'')+msg);
+  unmultipliedParts.push('['+folder+'] '+msg);
  }
 
  // -1. All joda Rule
@@ -416,7 +416,7 @@ function parseLine(rawLine,folder=''){
   let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
   if(!lm){
    lineUncalc.push('Bracket: '+m[0]);
-   unmultipliedParts.push((folder?'['+folder+'] ':'')+'Bracket value: '+m[0]);
+   unmultipliedParts.push('['+folder+'] Bracket value: '+m[0]);
    occupied.push([m.index,bracketRe.lastIndex]);
    continue;
   }
@@ -538,7 +538,7 @@ function parseLine(rawLine,folder=''){
   .trim();
  if(remainder){
   lineUncalc.push(remainder);
-  unmultipliedParts.push((folder?'['+folder+'] ':'')+remainder);
+  unmultipliedParts.push('['+folder+'] '+remainder);
  }
  if(lineUncalc.length){
   if(groups.length){
@@ -566,9 +566,8 @@ function renderCalcChart(groups){
   return;
  }
  const buckets=new Map();
- let autoFolderNum=0;
  groups.forEach(g=>{
-  const key=g.folder||String(++autoFolderNum);
+  const key=g.folder||'GENERAL';
   if(!buckets.has(key))buckets.set(key,[]);
   buckets.get(key).push(g);
  });
@@ -593,21 +592,18 @@ function renderCalcChart(groups){
 
 function calculate(){
  previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
- let activeFolder='';
+ let activeFolder='GENERAL';
  $('message').value.split(/\n/).forEach(l=>{
   if(!l.trim())return;
   activeFolder=detectFolderKey(l,activeFolder);
   previewGroups.push(...parseLine(l,activeFolder));
  });
  renderCalcChart(previewGroups);
- let total=0,lines=[],idx=0;
+ let total=0,lines=[];
  previewGroups.forEach(g=>{
   let t=groupTotal(g);
   total+=t;
-  if(g.label){
-   idx+=1;
-   lines.push('['+(g.folder||idx)+'] '+g.label);
-  }
+  if(g.label)lines.push('['+(g.folder||'GENERAL')+'] '+g.label);
  });
  if(unmultipliedParts.length){
   lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');
