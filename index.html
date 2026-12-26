@@ -567,9 +567,8 @@ function renderCalcChart(groups){
   return;
  }
  const buckets=new Map();
- let autoFolderNum=0;
  groups.forEach(g=>{
-  const key=g.folder||String(++autoFolderNum);
+  const key=g.folder||'GENERAL';
   if(!buckets.has(key))buckets.set(key,[]);
   buckets.get(key).push(g);
  });
