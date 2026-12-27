@@ -33,8 +33,8 @@ textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-column
 .calc-chart td.joda{text-align:left;white-space:nowrap;width:44px;color:#334155;background:#f8fafc}
 .calc-chart td.jodawp{text-align:right;white-space:nowrap;width:54px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
 .calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
-.calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:right}
-.calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:right;border-top:2px solid #111}
+.calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:left;padding-left:6px}
+.calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:left;padding-left:6px;border-top:1.5px solid #111}
 .calc-chart tr.empty-row td{height:13px}
 #board{background:#c4ddfa;border:2px solid #7bb4e7;padding:7px;border-radius:4px}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
@@ -304,99 +304,7 @@ function stripMessageHeader(rawLine){
 
 function cleanBeforeBracket(rawLine){
  let removedText=[];
- let cleaned=rawLine.replace(/([^(\n]*)\(/g,(full,before)=>{
-  let noSym=before.replace(SYMBOL_RE,' ');
-  let kept=[];
-  noSym.split(/\s+/).filter(Boolean).forEach(tok=>{
-   if(/^\d+$/.test(tok)||/^(?:all|joda|andar|bahar|ya|a|b|ab|into|intu|rs|palt|plt|palat|writing|wp|write|cut|jodacut|jc)$/i.test(tok)){
-    kept.push(tok);
-   }else{
-    removedText.push(tok);
-   }
-  });
-  return kept.join(' ')+'(';
- });
- cleaned=cleaned.replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim();
- return {cleaned,removedText};
-}
-
-function collapseSameDigitToken(n){
- if(n.length>=2&&new Set(n.split('')).size===1){
-  return n[0]+n[0];
- }
- return n;
-}
-
-function isJodaToken(n){
- let c=collapseSameDigitToken(n);
- return c.length===2&&c[0]===c[1];
-}
-
-function normalizeRepeatedDigits(ns,keepDuplicates=false){
- let out=[];
- ns.forEach(n=>{
-  let collapsed=collapseSameDigitToken(n);
-  if(keepDuplicates||!out.includes(collapsed))out.push(collapsed);
- });
- return out;
-}
-
-function reverseToken(n){
- return collapseSameDigitToken(n).split('').reverse().join('');
-}
-
-function generateDigitPairs(token,excludeSame=false){
- const digits=token.split(''),out=[];
- for(const a of digits){
-  for(const b of digits){
-   if(excludeSame&&a===b)continue;
-   out.push(a+b);
-  }
- }
- return out;
-}
-
-function hasJodaCut(text){
- return /\b(?:joda\s*cut|jodacut|jc|write)\b/i.test(text||'');
-}
-
-function findPrevFreeEnd(occupied,pos){
- let best=0;
- for(const [a,b] of occupied){
-  if(b<=pos&&b>best)best=b;
- }
- return best;
-}
-
-function formatUncalcItem(item){
- return String(item||'')
-  .replace(/^(?:Removed:\s*|Bracket value:\s*)/i,'')
-  .replace(/\s*\|\s*/g,', ')
-  .replace(/\s+/g,' ')
-  .trim();
-}
-
-function extractJodaNoPalat(tokens){
- const jodas=[];
- (tokens||[]).forEach(n=>{
-  const c=collapseSameDigitToken(String(n||''));
-  if(isJodaToken(c)&&!jodas.includes(c))jodas.push(c);
- });
- return jodas.join(' ');
-}
-
-function parseLine(rawLine,folder=''){
- let groups=[],occupied=[],lineUncalc=[],m;
- const bodyLine=stripMessageHeader(rawLine);
- const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine);
- if(removedText.length){
-  const msg=removedText.join(' ');
-  lineUncalc.push(msg);
-  unmultipliedParts.push((folder?'['+folder+'] ':'')+msg);
- }
-
- // -1. All joda Rule
- const allJodaRe=/\ball\s+joda\s*[/(]\s*(\d+(?:\.\d+)?)\s*\)?/gi;
+ let cleaned=rawLine.replace(/([^(\n]*)\(/g,(full,before)=>{ let noSym=before.replace(SYMBOL_RE,' '); let kept=[]; noSym.split(/\s+/).filter(Boolean).forEach(tok=>{ if(/^\d+$/.test(tok)\vert{}\vert{}/^(?:all\vert{}joda\vert{}andar\vert{}bahar\vert{}ya\vert{}a\vert{}b\vert{}ab\vert{}into\vert{}intu\vert{}rs\vert{}palt\vert{}plt\vert{}palat\vert{}writing\vert{}wp\vert{}write\vert{}cut\vert{}jodacut\vert{}jc)$/i.test(tok)){ kept.push(tok); }else{ removedText.push(tok); } }); return kept.join(' ')+'('; }); cleaned=cleaned.replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim(); return {cleaned,removedText}; }  function collapseSameDigitToken(n){ if(n.length>=2&&new Set(n.split('')).size===1){ return n[0]+n[0]; } return n; }  function isJodaToken(n){ let c=collapseSameDigitToken(n); return c.length===2&&c[0]===c[1]; }  function normalizeRepeatedDigits(ns,keepDuplicates=false){ let out=[]; ns.forEach(n=>{ let collapsed=collapseSameDigitToken(n); if(keepDuplicates\vert{}\vert{}!out.includes(collapsed))out.push(collapsed); }); return out; }  function reverseToken(n){ return collapseSameDigitToken(n).split('').reverse().join(''); }  function generateDigitPairs(token,excludeSame=false){ const digits=token.split(''),out=[]; for(const a of digits){ for(const b of digits){ if(excludeSame&&a===b)continue; out.push(a+b); } } return out; }  function hasJodaCut(text){ return /\b(?:joda\s*cut\vert{}jodacut\vert{}jc\vert{}write)\b/i.test(text\vert{}\vert{}''); }  function findPrevFreeEnd(occupied,pos){ let best=0; for(const [a,b] of occupied){ if(b<=pos&&b>best)best=b; } return best; }  function formatUncalcItem(item){ return String(item\vert{}\vert{}'') .replace(/^(?:Removed:\s*\vert{}Bracket value:\s*)/i,'') .replace(/\s*\Vert{}\s*/g,', ') .replace(/\s+/g,' ') .trim(); }  function extractJodaNoPalat(tokens){ const jodas=[]; (tokens\vert{}\vert{}[]).forEach(n=>{ const c=collapseSameDigitToken(String(n\vert{}\vert{}'')); if(isJodaToken(c)&&!jodas.includes(c))jodas.push(c); }); return jodas.join(' '); }  function parseLine(rawLine,folder=''){ let groups=[],occupied=[],lineUncalc=[],m; const bodyLine=stripMessageHeader(rawLine); const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine); if(removedText.length){ const msg=removedText.join(' '); lineUncalc.push(msg); unmultipliedParts.push((folder?'['+folder+'] ':'')+msg); }   // -1. All joda Rule const allJodaRe=/\ball\s+joda\s*[/(]\s*(\d+(?:\.\d+)?)\s*\)?/gi;
  while((m=allJodaRe.exec(line))!==null){
   let v=Number(m[1]);
   let jodas=['11','22','33','44','55','66','77','88','99','00'];
@@ -491,26 +399,30 @@ function parseLine(rawLine,folder=''){
 
   if(isWp){
    let base=normalizeRepeatedDigits(rawNs);
-   let entries=[],nonJodaCount=0;
+   let entries=[],normalUnits=0,jodaUnits=0;
    base.forEach(n=>{
     if(isJodaToken(n)){
-     entries.push({number:keyNum(n),value:effVal});
+     entries.push({number:keyNum(n),value:effVal*2});
+     normalUnits+=1;
+     jodaUnits+=2;
     }else{
      let rev=reverseToken(n);
-     entries.push({number:keyNum(n),value:effVal},{number:keyNum(rev),value:effVal*2});
-     nonJodaCount+=1;
+     entries.push({number:keyNum(n),value:effVal},{number:keyNum(rev),value:effVal});
+     normalUnits+=2;
+     jodaUnits+=2;
     }
    });
-   const wp2xTotal=nonJodaCount*effVal*2;
+   const normalTotal=normalUnits*effVal;
+   const wpJodaTotal=jodaUnits*effVal;
    groups.push({
     folder,
     numbersText:base.join(' '),
-    multiplyText:base.length+'×'+effVal,
-    jodaWpTotal:wp2xTotal,
+    multiplyText:normalUnits+'×'+effVal,
+    jodaWpTotal:wpJodaTotal,
     jodaText:extractJodaNoPalat(base),
     entries,
-    totalOverride:base.length*effVal,
-    label:base.join(' ')+'='+base.length+'×'+effVal+'='+(base.length*effVal)
+    totalOverride:normalTotal,
+    label:base.join(' ')+'='+normalUnits+'×'+effVal+'='+normalTotal
    });
    occupied.push([start,endPos]);
    continue;
@@ -622,10 +534,10 @@ function buildChartText(groups){
   if(!buckets.has(key))buckets.set(key,[]);
   buckets.get(key).push(g);
  });
- let sno=0,grandSum=0,grandJodaWp=0,out=[];
+ let sno=0,grandNormal=0,grandWithJoda=0,out=[];
  buckets.forEach((items,folder)=>{
   out.push('FOLDER: '+folder);
-  let folderSum=0,folderJodaWp=0;
+  let folderNormal=0,folderWithJoda=0;
   items.forEach(g=>{
    const t=groupTotal(g);
    const numText=g.numbersText||(g.entries||[]).map(e=>e.number).join(' ');
@@ -634,112 +546,4 @@ function buildChartText(groups){
    const jodaText=g.jodaText||'';
    const uncalcText=formatUncalcItem(g.uncalcText||'');
    if(!numText&&!mulText&&!jodaWp&&!jodaText&&!uncalcText)return;
-   sno+=1;
-   const hasCalc=Boolean(numText||mulText);
-   const rowTotal=hasCalc?t:0;
-   folderSum+=rowTotal;
-   folderJodaWp+=jodaWp;
-   out.push(
-    sno+'. '
-    +(uncalcText?'['+uncalcText+'] ':'')
-    +(numText?numText+' ':'')
-    +(mulText?mulText+' ':'')
-    +(hasCalc?'= '+rowTotal+' ':'')
-    +(jodaText?'| JODA: '+jodaText+' ':'')
-    +(jodaWp?'| JODA WP TOTAL: '+jodaWp:'')
-   );
-  });
-  const folderCombined=folderSum+folderJodaWp;
-  grandSum+=folderSum;
-  grandJodaWp+=folderJodaWp;
-  out.push(folder+' TOTAL = '+folderSum+' | JODA WP TOTAL = '+folderJodaWp+' | ALL = '+folderCombined);
- });
- const grandCombined=grandSum+grandJodaWp;
- out.push('GRAND TOTAL = '+grandSum+' | JODA WP TOTAL = '+grandJodaWp+' | ALL = '+grandCombined);
- return out.join('\n');
-}
-
-function renderCalcChart(groups){
- const tbody=$('calcChartBody');
- if(!groups.length){
-  tbody.innerHTML=[1,2,3,4,5].map(i=>'<tr class="empty-row"><td class="sno">'+i+'</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td></tr>').join('');
-  return;
- }
- const buckets=new Map();
- groups.forEach(g=>{
-  const key=g.folder||'GENERAL';
-  if(!buckets.has(key))buckets.set(key,[]);
-  buckets.get(key).push(g);
- });
- let html='';
- let sno=0;
- let grandSum=0;
- let grandJodaWp=0;
- buckets.forEach((items,folder)=>{
-  html+='<tr class="folder-row"><td colspan="7">FOLDER: '+escapeHtml(folder)+'</td></tr>';
-  let folderSum=0,folderJodaWp=0;
-  items.forEach(g=>{
-   const t=groupTotal(g);
-   const numText=g.numbersText||(g.entries||[]).map(e=>e.number).join(' ');
-   const mulText=g.multiplyText||'';
-   const jodaWp=Number(g.jodaWpTotal||0);
-   const jodaText=g.jodaText||'';
-   const uncalcText=formatUncalcItem(g.uncalcText||'');
-   if(!numText&&!mulText&&!jodaWp&&!jodaText&&!uncalcText)return;
-   sno+=1;
-   const hasCalc=Boolean(numText||mulText);
-   const rowTotal=hasCalc?t:0;
-   folderSum+=rowTotal;
-   folderJodaWp+=jodaWp;
-   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(hasCalc?rowTotal:'')+'</td><td class="joda">'+escapeHtml(jodaText)+'</td><td class="jodawp">'+(jodaWp?jodaWp:'')+'</td></tr>';
-  });
-  const folderCombined=folderSum+folderJodaWp;
-  grandSum+=folderSum;
-  grandJodaWp+=folderJodaWp;
-  html+='<tr class="folder-sub"><td colspan="4">'+escapeHtml(folder)+' TOTAL (ALL: '+folderCombined+')</td><td class="tot">'+folderSum+'</td><td class="joda"></td><td class="jodawp">'+folderJodaWp+'</td></tr>';
- });
- const grandCombined=grandSum+grandJodaWp;
- html+='<tr class="grand-total"><td colspan="4">GRAND TOTAL (ALL: '+grandCombined+')</td><td class="tot">'+grandSum+'</td><td class="joda"></td><td class="jodawp">'+grandJodaWp+'</td></tr>';
- tbody.innerHTML=html;
-}
-
-function calculate(){
- previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
- let activeFolder='';
- $('message').value.split(/\n/).forEach(l=>{
-  if(!l.trim())return;
-  activeFolder=detectFolderKey(l,activeFolder);
-  previewGroups.push(...parseLine(l,activeFolder));
- });
- renderCalcChart(previewGroups);
- renderBoard();
-}
-function addToLedger(){if(!previewGroups.length)calculate();if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}previewGroups.forEach(g=>(g.entries||[]).forEach(e=>ledger.push({number:e.number,value:e.value})));previewGroups=[];palatNotes=[];renderCalcChart([]);renderLedger();renderBoard();navigate('boardPage')}
-function totals(preview=true){let o={};ledger.forEach(x=>o[x.number]=(o[x.number]||0)+x.value);if(preview)previewGroups.forEach(g=>(g.entries||[]).forEach(e=>{o[e.number]=(o[e.number]||0)+e.value}));return o}
-function renderBoard(){let a=Number($('boardFrom').value)||1,b=Number($('boardTo').value)||100;if(a<0||b<a||b>999||b-a>500){a=1;b=100}let vals=totals(true);$('board').innerHTML='';for(let i=a;i<=b;i++){let n=keyNum(i),el=document.createElement('button');el.className='tile'+(selected.has(n)?' selected':'');el.innerHTML='<strong>'+n+'</strong><span>'+(vals[n]||'')+'</span>';el.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderBoard()};$('board').appendChild(el)}$('points').textContent='POINTS: '+ledger.reduce((s,x)=>s+x.value,0)}
-function boardDone(){let n=$('boardNumber').value.trim(),v=Number($('boardAmount').value);if(!n||!Number.isFinite(v)||v<=0){alert('Number और Amount भरें।');return}ledger.push({number:keyNum(n),value:v});$('boardNumber').value='';$('boardAmount').value='';renderBoard();alert('Board और Ledger अपडेट हो गए।')}
-function selectAll(){for(let i=Number($('boardFrom').value)||1;i<=(Number($('boardTo').value)||100);i++)selected.add(keyNum(i));renderBoard()}function unselectAll(){selected.clear();renderBoard()}
-function renderLedger(){$('ledgerRows').innerHTML=ledger.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.number+'</td><td>'+x.value+'</td><td><button class="red" style="padding:6px" onclick="removeRow('+i+')">DELETE</button></td></tr>').join('');let sum=ledger.reduce((s,x)=>s+x.value,0);$('ledgerTotal').textContent=sum;$('grandTotal').textContent=sum;let o=totals(false);$('finalText').textContent=Object.keys(o).sort().map(n=>n+' = '+o[n]).join('\n')||'अभी कोई डेटा नहीं।';$('points').textContent='POINTS: '+sum;renderBoard()}
-function removeRow(i){ledger.splice(i,1);renderLedger()}function manualAdd(){let ns=nums($('manualNumber').value),v=Number($('manualValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और पॉइंट भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));$('manualNumber').value='';$('manualValue').value='';renderLedger()}
-function addJodi(){let ns=nums($('jodiInput').value),v=Number($('jodiValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और वैल्यू भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));renderLedger();navigate('ledgerPage')}
-function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];previewGroups=[];palatNotes=[];selected.clear();$('message').value='';renderCalcChart([]);renderLedger()}}
-function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];renderLedger()}}function clearResult(){previewGroups=[];unmultipliedParts=[];palatNotes=[];renderCalcChart([]);renderBoard()}function closeInput(){$('message').value=''}
-function pasteText(){navigator.clipboard?.readText().then(t=>{if(t)$('message').value=t}).catch(()=>alert('Message box में long-press करके Paste करें।'))}
-function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('cleanMessage');if(!f){$('replaceStatus').textContent='Find में टेक्स्ट लिखें।';return}let c=b.value.split(f).length-1;if(!c){$('replaceStatus').textContent='यह टेक्स्ट नहीं मिला।';return}b.value=b.value.split(f).join(r);$('replaceStatus').textContent=c+' बदलाव किए गए।'}
-function removeSymbols(){$('cleanMessage').value=cleanSymbols($('cleanMessage').value);$('replaceStatus').textContent='सभी सिंबल हटा दिए गए।'}
-function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('calcPage')}
-async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessage').value);$('replaceStatus').textContent='मैसेज कॉपी हो गया।'}catch(e){$('cleanMessage').select();document.execCommand('copy')}}
-async function copyTextFallback(text,msg){try{await navigator.clipboard.writeText(text);alert(msg)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();alert(msg)}}
-async function copyChartResult(){const text=buildChartText(previewGroups);if(!text.trim()){alert('Copy karne ke liye koi chart data nahi hai.');return}await copyTextFallback(text,'Chart result copy ho gaya.')}
-async function copyResult(){await copyChartResult()}
-function makeRange(){let a=Number($('rangeFrom').value),b=Number($('rangeTo').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>999){alert('सही From–To भरें।');return}$('rangeResult').textContent=Array.from({length:b-a+1},(_,i)=>keyNum(a+i)).join(', ')}
-function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
-async function shareData(){let text=$('finalText').textContent+'\nGRAND TOTAL: '+$('grandTotal').textContent;if(navigator.share){try{await navigator.share({title:'Jantri Ledger',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('डेटा कॉपी हो गया।')}catch(e){alert(text)}}}
-function savePass(){if(!$('newPass').value){$('passStatus').textContent='पासकोड लिखें।';return}passcode=$('newPass').value;$('newPass').value='';$('passStatus').textContent='पासकोड इस पेज के खुले रहने तक सेट है।'}
-function calculateLive(){const raw=$('liveExpression').value.trim(),out=$('liveResult');if(!raw){out.textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';return;}if(!/^[0-9+\-*/().%\s]+$/.test(raw)){out.textContent='केवल अंक और सामान्य गणितीय चिन्ह इस्तेमाल करें।';return;}try{const n=Function('"use strict";return ('+raw+')')();if(typeof n!=='number'||!Number.isFinite(n))throw 0;out.textContent='Expression: '+raw+'\nResult: '+Number(n.toFixed(8)).toString();}catch(e){out.textContent='गणना सही नहीं है। एक्सप्रेशन जाँचें।';}}
-function clearLiveCalc(){$('liveExpression').value='';$('liveResult').textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';}
-
-renderLedger();
-</script>
-</body>
-</html>
+   sno
