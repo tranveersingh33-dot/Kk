@@ -29,8 +29,8 @@ textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-column
 .calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8}
 .calc-chart td.num{text-align:left;word-break:break-word}
 .calc-chart td.mul{text-align:left;white-space:nowrap;width:62px}
-.calc-chart td.tot{text-align:right;width:58px;font-variant-numeric:tabular-nums}
-.calc-chart td.jodawp{text-align:right;white-space:nowrap;width:88px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
+.calc-chart td.tot{text-align:right;width:74px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc-chart td.jodawp{text-align:right;white-space:nowrap;width:102px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
 .calc-chart td.jodanopalat{text-align:left;width:84px;color:#334155;background:#f8fafc}
 .calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
 .calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:right}
@@ -476,6 +476,7 @@ function parseLine(rawLine,folder=''){
    });
    const palatTotal=revList.length?(revList.length*v2*2):0;
    const jodaNoPalat=extractJodaNoPalat(base);
+   const palatEntries=revList.map(n=>({number:keyNum(n),value:v2*2}));
    if(base.length===1&&revList.length===1){
     groups.push({
      folder,
@@ -483,19 +484,10 @@ function parseLine(rawLine,folder=''){
      multiplyText:'1×'+effVal,
      jodaWpTotal:palatTotal,
      jodaNoPalatText:jodaNoPalat,
-     entries:[{number:keyNum(base[0]),value:effVal}],
+     entries:[{number:keyNum(base[0]),value:effVal},...palatEntries],
+     totalOverride:effVal,
      label:base[0]+' =1×'+effVal+'='+effVal
     });
-    if(v2>0){
-     groups.push({
-      folder,
-      numbersText:revList[0],
-      multiplyText:'1×'+v2,
-      jodaWpTotal:v2*2,
-      entries:[{number:keyNum(revList[0]),value:v2}],
-      label:revList[0]+'=1×'+v2+'='+v2
-     });
-    }
    }else{
     groups.push({
      folder,
@@ -503,19 +495,10 @@ function parseLine(rawLine,folder=''){
      multiplyText:base.length+'×'+effVal,
      jodaWpTotal:palatTotal,
      jodaNoPalatText:jodaNoPalat,
-     entries:base.map(n=>({number:keyNum(n),value:effVal})),
+     entries:[...base.map(n=>({number:keyNum(n),value:effVal})),...palatEntries],
+     totalOverride:base.length*effVal,
      label:base.join(' ')+'='+base.length+'×'+effVal+'='+(base.length*effVal)
     });
-    if(revList.length&&v2>0){
-     groups.push({
-      folder,
-      numbersText:revList.join(' '),
-      multiplyText:revList.length+'×'+v2,
-      jodaWpTotal:revList.length*v2*2,
-      entries:revList.map(n=>({number:keyNum(n),value:v2})),
-      label:revList.join(' ')+'='+revList.length+'×'+v2+'='+(revList.length*v2)
-     });
-    }
    }
    occupied.push([start,endPos]);
    continue;
@@ -540,12 +523,12 @@ function parseLine(rawLine,folder=''){
    const wp2xTotal=nonJodaCount*effVal*2;
    groups.push({
     folder,
-    numbersText:displayTokens.join(' '),
-    multiplyText:units+'×'+effVal,
+    numbersText:base.join(' '),
+    multiplyText:base.length+'×'+effVal,
     jodaWpTotal:wp2xTotal,
     jodaNoPalatText:extractJodaNoPalat(base),
     entries,
-    totalOverride:units*effVal,
+    totalOverride:base.length*effVal,
     label:displayTokens.join('.')+'='+units+'×'+effVal+'='+(units*effVal)
    });
    occupied.push([start,endPos]);
@@ -588,18 +571,30 @@ function parseLine(rawLine,folder=''){
   let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
   let rmPlat=right.match(/^\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat|writing)\s*(\d+(?:\.\d+)?)/i);
   let rm=right.match(/^\s*(\d+(?:\.\d+)?)/);
-  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rmPlat[0].length}
+  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rmPlat[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rmPlat[0].length}
   else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rm[0].length}
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
    occupied.push([start,finish]);
-   const palatBonus=rmPlat?(Number(rmPlat[2])*2):0;
+   let palatBonus=0,palatEntries=[];
+   if(rmPlat){
+    const pVal=Number(rmPlat[2]);
+    const revList=[];
+    ns.forEach(n=>{
+     if(isJodaToken(n))return;
+     const rev=reverseToken(n);
+     if(rev!==n&&!revList.includes(rev))revList.push(rev);
+    });
+    palatBonus=revList.length*(pVal*2);
+    palatEntries=revList.map(n=>({number:keyNum(n),value:pVal*2}));
+   }
    groups.push({
     folder,
     numbersText:ns.join(' '),
     multiplyText:ns.length+'×'+v,
     jodaWpTotal:palatBonus,
     jodaNoPalatText:extractJodaNoPalat(ns),
-    entries:ns.map(n=>({number:keyNum(n),value:v})),
+    entries:[...ns.map(n=>({number:keyNum(n),value:v})),...palatEntries],
+    totalOverride:ns.length*v,
     label:ns.join(' ')+'='+ns.length+'×'+v+'='+(ns.length*v)
    });
   }
@@ -668,8 +663,8 @@ function buildChartText(groups){
     +(uncalcText?'['+uncalcText+'] ':'')
     +(numText?numText+' ':'')
     +(mulText?mulText+' ':'')
-    +(hasCalc?'= '+rowTotal+' ':'')
-    +(jodaWp?'| JODA WP TOTAL: '+jodaWp+' ':'')
+    +(hasCalc?'Total.'+rowTotal+' ':'')
+    +(jodaWp?'| Joda Total.'+jodaWp+' ':'')
     +(jodaNoPalat?'| JODA NO PALAT: '+jodaNoPalat:'')
    );
   });
@@ -713,7 +708,7 @@ function renderCalcChart(groups){
    const rowTotal=hasCalc?t:0;
    folderSum+=rowTotal;
    folderJodaWp+=jodaWp;
-   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(hasCalc?rowTotal:'')+'</td><td class="jodawp">'+(jodaWp?jodaWp:'')+'</td><td class="jodanopalat">'+escapeHtml(jodaNoPalat)+'</td></tr>';
+   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(hasCalc?'Total.'+rowTotal:'')+'</td><td class="jodawp">'+(jodaWp?'Joda Total.'+jodaWp:'')+'</td><td class="jodanopalat">'+escapeHtml(jodaNoPalat)+'</td></tr>';
   });
   grandSum+=folderSum;
   grandJodaWp+=folderJodaWp;
