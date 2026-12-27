@@ -28,8 +28,8 @@ textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-column
 .calc-chart td.sno{text-align:right;width:20px;font-variant-numeric:tabular-nums}
 .calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8;max-width:62px}
 .calc-chart td.num{text-align:left;word-break:break-word;max-width:74px}
-.calc-chart td.mul{text-align:left;white-space:nowrap;width:62px}
-.calc-chart td.tot{text-align:right;width:38px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc-chart td.mul{text-align:left;white-space:nowrap;width:68px}
+.calc-chart td.tot{text-align:right;width:44px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .calc-chart td.joda{text-align:left;white-space:nowrap;width:44px;color:#334155;background:#f8fafc}
 .calc-chart td.jodawp{text-align:right;white-space:nowrap;width:54px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
 .calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
@@ -481,7 +481,7 @@ function parseLine(rawLine,folder=''){
     numbersText:base.join(' '),
     multiplyText:base.length+'×'+effVal+'='+baseTotal,
     palatNumbersText:revList.join(' '),
-    palatMultiplyText:revList.length+'×'+v2+'='+palatTotal,
+    palatMultiplyText:revList.length?(revList.length+'×'+v2+'='+palatTotal):'',
     palatTotal,
     jodaText,
     entries:[...base.map(n=>({number:keyNum(n),value:effVal})),...palatEntries],
@@ -567,9 +567,9 @@ function parseLine(rawLine,folder=''){
   else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rm[0].length}
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
    occupied.push([start,finish]);
-   let palatBonus=0,palatEntries=[],revList=[];
+   let palatBonus=0,palatEntries=[],revList=[],pVal=0;
    if(rmPlat){
-    const pVal=Number(rmPlat[2]);
+    pVal=Number(rmPlat[2]);
     ns.forEach(n=>{
      if(isJodaToken(n))return;
      const rev=reverseToken(n);
@@ -583,7 +583,7 @@ function parseLine(rawLine,folder=''){
     numbersText:ns.join(' '),
     multiplyText:ns.length+'×'+v+'='+(ns.length*v),
     palatNumbersText:revList.join(' '),
-    palatMultiplyText:revList.length?revList.length+'×'+Number(rmPlat[2])+'='+palatBonus:'',
+    palatMultiplyText:revList.length?(revList.length+'×'+pVal+'='+palatBonus):'',
     palatTotal:palatBonus,
     jodaText:extractJodaNoPalat(ns),
     entries:[...ns.map(n=>({number:keyNum(n),value:v})),...palatEntries],
@@ -714,8 +714,10 @@ function renderCalcChart(groups){
    const mulCell=mulLines.map(escapeHtml).join('<br>');
    const numLines=[numText,g.palatNumbersText].filter(Boolean);
    const numCell=numLines.map(escapeHtml).join('<br>');
+   const totLines=[hasCalc?String(rowTotal):'',palatTotal?String(palatTotal):''].filter(Boolean);
+   const totCell=totLines.map(escapeHtml).join('<br>');
    const extraVal=jodaWp||palatTotal;
-   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+numCell+'</td><td class="mul">'+mulCell+'</td><td class="tot">'+(hasCalc?rowTotal:'')+'</td><td class="joda">'+escapeHtml(jodaText)+'</td><td class="jodawp">'+(extraVal?extraVal:'')+'</td></tr>';
+   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+numCell+'</td><td class="mul">'+mulCell+'</td><td class="tot">'+totCell+'</td><td class="joda">'+escapeHtml(jodaText)+'</td><td class="jodawp">'+(extraVal?extraVal:'')+'</td></tr>';
   });
   grandWithExtra+=folderWithExtra;
   html+='<tr class="folder-sub"><td colspan="4"></td><td colspan="3">'+escapeHtml(folder)+' TOTAL. '+folderNormal+'</td></tr>';
