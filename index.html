@@ -21,21 +21,21 @@ textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-column
 .chart-actions{margin:8px 0 14px}
 .actions-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.actions-2 button{min-height:46px}
 .result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:9px;padding:13px;line-height:1.45;min-height:48px}
-.calc-chart-wrap{overflow-x:auto;margin:8px 0 12px;background:#fff;border:1.5px solid #111}
-.calc-chart{width:100%;border-collapse:collapse;min-width:540px;background:#fff}
-.calc-chart th,.calc-chart td{border:1px solid #111;padding:4px 5px;font-size:11px;line-height:1.25;color:#111}
+.calc-chart-wrap{overflow-x:auto;margin:6px 0 10px;background:#fff;border:1.5px solid #111}
+.calc-chart{width:100%;border-collapse:collapse;min-width:450px;background:#fff}
+.calc-chart th,.calc-chart td{border:1px solid #111;padding:2px 3px;font-size:9.5px;line-height:1.15;color:#111}
 .calc-chart th{text-align:center;font-weight:700;background:#eef1f4}
-.calc-chart td.sno{text-align:right;width:36px;font-variant-numeric:tabular-nums}
-.calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8}
-.calc-chart td.num{text-align:left;word-break:break-word}
-.calc-chart td.mul{text-align:left;white-space:nowrap;width:62px}
-.calc-chart td.tot{text-align:right;width:74px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.calc-chart td.jodawp{text-align:right;white-space:nowrap;width:102px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
-.calc-chart td.jodanopalat{text-align:left;width:84px;color:#334155;background:#f8fafc}
+.calc-chart td.sno{text-align:right;width:24px;font-variant-numeric:tabular-nums}
+.calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8;max-width:74px}
+.calc-chart td.num{text-align:left;word-break:break-word;max-width:86px}
+.calc-chart td.mul{text-align:left;white-space:nowrap;width:42px}
+.calc-chart td.tot{text-align:right;width:54px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc-chart td.jodawp{text-align:right;white-space:nowrap;width:68px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
+.calc-chart td.jodanopalat{text-align:left;width:56px;color:#334155;background:#f8fafc}
 .calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
 .calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:right}
 .calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:right;border-top:2px solid #111}
-.calc-chart tr.empty-row td{height:22px}
+.calc-chart tr.empty-row td{height:16px}
 #board{background:#c4ddfa;border:2px solid #7bb4e7;padding:7px;border-radius:4px}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;min-height:0;padding:0;background:transparent;color:#101827;border:0;border-radius:0;font-size:10px}
@@ -668,11 +668,13 @@ function buildChartText(groups){
     +(jodaNoPalat?'| JODA NO PALAT: '+jodaNoPalat:'')
    );
   });
+  const folderCombined=folderSum+folderJodaWp;
   grandSum+=folderSum;
   grandJodaWp+=folderJodaWp;
-  out.push(folder+' TOTAL = '+folderSum+' | JODA WP TOTAL = '+folderJodaWp);
+  out.push(folder+' TOTAL = Total.'+folderSum+' | Joda Total.'+folderJodaWp+' | Combined.'+folderCombined);
  });
- out.push('GRAND TOTAL = '+grandSum+' | JODA WP TOTAL = '+grandJodaWp);
+ const grandCombined=grandSum+grandJodaWp;
+ out.push('GRAND TOTAL = Total.'+grandSum+' | Joda Total.'+grandJodaWp+' | Combined.'+grandCombined);
  return out.join('\n');
 }
 
@@ -710,11 +712,13 @@ function renderCalcChart(groups){
    folderJodaWp+=jodaWp;
    html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(hasCalc?'Total.'+rowTotal:'')+'</td><td class="jodawp">'+(jodaWp?'Joda Total.'+jodaWp:'')+'</td><td class="jodanopalat">'+escapeHtml(jodaNoPalat)+'</td></tr>';
   });
+  const folderCombined=folderSum+folderJodaWp;
   grandSum+=folderSum;
   grandJodaWp+=folderJodaWp;
-  html+='<tr class="folder-sub"><td colspan="4">'+escapeHtml(folder)+' TOTAL</td><td class="tot">'+folderSum+'</td><td class="jodawp">'+folderJodaWp+'</td><td class="jodanopalat"></td></tr>';
+  html+='<tr class="folder-sub"><td colspan="4">'+escapeHtml(folder)+' TOTAL (All: '+folderCombined+')</td><td class="tot">Total.'+folderSum+'</td><td class="jodawp">Joda Total.'+folderJodaWp+'</td><td class="jodanopalat">All.'+folderCombined+'</td></tr>';
  });
- html+='<tr class="grand-total"><td colspan="4">GRAND TOTAL</td><td class="tot">'+grandSum+'</td><td class="jodawp">'+grandJodaWp+'</td><td class="jodanopalat"></td></tr>';
+ const grandCombined=grandSum+grandJodaWp;
+ html+='<tr class="grand-total"><td colspan="4">GRAND TOTAL (All: '+grandCombined+')</td><td class="tot">Total.'+grandSum+'</td><td class="jodawp">Joda Total.'+grandJodaWp+'</td><td class="jodanopalat">All.'+grandCombined+'</td></tr>';
  tbody.innerHTML=html;
 }
 
