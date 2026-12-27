@@ -4,688 +4,87 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jantri Ledger</title>
 <style>
+/* CSS वही पुराना वाला ही इस्तेमाल करें */
 :root{--navy:#07183f;--green:#078b2c;--blue:#087ee8;--red:#e52d3c;--bg:#edf1f5;--border:#d8e0e8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#15213a}
 header{background:var(--navy);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:bold}
-header small{font-size:14px;font-weight:normal}
 main{max-width:950px;margin:auto;padding:12px}
 button{border:0;border-radius:9px;background:var(--navy);color:#fff;padding:13px 9px;font-weight:bold;font-size:14px;cursor:pointer}
-button.green{background:var(--green)}button.blue{background:var(--blue)}button.red{background:var(--red)}button.pale{background:#e6edf5;color:#17223a}
-.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}.menu button{border-radius:26px;padding:16px 6px}
-.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+button.green{background:var(--green)}button.blue{background:var(--blue)}button.red{background:var(--red)}
 .panel{background:white;border:1px solid var(--border);border-radius:15px;padding:16px;margin:10px 0}
-h2{font-size:22px;margin:2px 0 15px}h3{margin:12px 0 8px;font-size:17px}
-input,textarea{font:inherit;width:100%;border:1px solid #c7d0d9;border-radius:9px;padding:12px;margin:4px 0 9px}
-textarea{min-height:135px;resize:vertical}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.actions button{min-height:50px}
-.chart-actions{margin:8px 0 14px}
-.actions-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.actions-2 button{min-height:46px}
-.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:9px;padding:13px;line-height:1.45;min-height:48px}
+textarea{width:100%;min-height:135px;border:1px solid #c7d0d9;border-radius:9px;padding:12px;margin:4px 0 9px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .calc-chart-wrap{overflow-x:auto;margin:8px 0 12px;background:#fff;border:1.5px solid #111}
-.calc-chart{width:100%;border-collapse:collapse;min-width:340px;background:#fff}
-.calc-chart th,.calc-chart td{border:1px solid #111;padding:4px 5px;font-size:11px;line-height:1.25;color:#111}
-.calc-chart th{text-align:center;font-weight:700;background:#eef1f4}
-.calc-chart td.sno{text-align:right;width:36px;font-variant-numeric:tabular-nums}
-.calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8}
-.calc-chart td.num{text-align:left;word-break:break-word}
-.calc-chart td.mul{text-align:left;white-space:nowrap;width:62px}
-.calc-chart td.tot{text-align:right;width:58px;font-variant-numeric:tabular-nums}
-.calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
-.calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:right}
-.calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:right;border-top:2px solid #111}
-.calc-chart tr.empty-row td{height:22px}
-#board{background:#c4ddfa;border:2px solid #7bb4e7;padding:7px;border-radius:4px}
-.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;min-height:0;padding:0;background:transparent;color:#101827;border:0;border-radius:0;font-size:10px}
-.tile strong{font-size:clamp(9px,2.5vw,13px);line-height:1.1;font-weight:800}
-.tile span{display:flex;align-items:center;justify-content:center;width:100%;height:24px;border:2px solid #c65b68;border-radius:9px;background:#d5e6fb;color:#21813d;font-size:10px;font-weight:bold;box-shadow:inset 0 0 2px #fff}
-.tile.selected span{background:#b5edc4;border-color:#078b2c}
-.board-extra{display:grid;grid-template-columns:32px repeat(10,minmax(0,1fr));gap:3px;align-items:center;margin-top:5px;background:#c4ddfa;padding:2px 0}
-.board-extra .tag{font-weight:900;font-size:11px;text-align:center;color:#078b2c}
-.board-extra .tag.redtag{color:#c62d42}
-.board-extra .digit{font-size:clamp(9px,2.5vw,13px);font-weight:800;text-align:center;color:#111}
-.board-extra .blank{height:25px;border:2px solid #c65b68;border-radius:8px;background:#d5e6fb;min-width:0}
-.board-entry{display:grid;grid-template-columns:1.1fr 1fr 1fr .9fr;gap:5px;align-items:end;margin-top:10px;background:#c4ddfa;padding:5px}
-.board-entry label{font-size:clamp(10px,2.7vw,14px);font-weight:bold;color:#172d9b}
-.board-entry input,.board-entry select{margin:3px 0 0;padding:6px 3px;border:2px solid #111;border-radius:0;background:#d5e6fb;min-width:0;font-size:12px}
-.board-entry button{padding:9px 3px;min-height:42px;background:#078b2c;font-size:11px}
-.hidden{display:none!important}.small{font-size:13px;color:#586579;line-height:1.45}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid #dce3e9}th{background:#f1f5f9}.total{background:#e2f5e8;color:#16833b;font-weight:bold;text-align:right;padding:13px;border-radius:9px;margin-top:8px}
-.pagebar{display:flex;align-items:center;gap:10px;margin:0 0 12px}.pagebar button{padding:10px 13px}.pagebar span{font-weight:bold}
-@media(min-width:700px){.board{gap:7px 5px}.tile span{height:34px}.board-extra .blank{height:32px}}
-@media(max-width:390px){header{padding:16px 13px;font-size:19px}.top button,.menu button{font-size:12px}.panel{padding:12px}.actions button{font-size:12px}}
-#loginScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#06183f,#123d75);display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{background:#fff;width:100%;max-width:380px;padding:26px;border-radius:18px;box-shadow:0 18px 55px #0005}
-.login-card h1{margin:0 0 8px;color:#07183f;text-align:center;font-size:27px}
-.login-card p{text-align:center;color:#657186;margin:0 0 20px}
-.login-card button{width:100%;margin-top:8px;padding:14px}
-#loginError{color:#d52232;font-weight:bold;text-align:center;min-height:22px;margin-top:10px}
+.calc-chart{width:100%;border-collapse:collapse;min-width:340px}
+.calc-chart th,.calc-chart td{border:1px solid #111;padding:6px;font-size:12px}
+.calc-chart th{background:#eef1f4}
+.uncalc{color:#9b1c1c;background:#fff8f8;font-weight:bold}
+.hidden{display:none!important}
 </style>
 </head>
 
 <body>
-<div id="loginScreen">
-  <form class="login-card" onsubmit="return loginApp(event)">
-    <h1>KK writing OR</h1>
-    <p>Jantri Ledger Login</p>
-    <label for="loginName"><b>LOGIN</b></label>
-    <input id="loginName" type="text" value="KK" autocomplete="username" required>
-    <label for="loginPassword"><b>PASSWORD</b></label>
-    <input id="loginPassword" type="password" placeholder="Enter password" inputmode="numeric" autocomplete="current-password" required>
-    <button class="green" type="submit">LOGIN / OPEN PAGE</button>
-    <div id="loginError" role="alert"></div>
-  </form>
-</div>
-
-<header><span>Jantri Ledger</span><small id="points">POINTS: 0</small></header>
+<header><span>Jantri Ledger</span></header>
 
 <main>
-<div id="homePage">
-  <div class="top">
-    <button onclick="navigate('morePage')">MORE / LESS</button>
-    <button class="red" onclick="deleteAll()">DELETE ALL</button>
-    <button onclick="shareData()">SEND TO</button>
-  </div>
-  <div class="menu">
-    <button onclick="navigate('boardPage')">▦ JANTRI BOARD</button>
-    <button onclick="navigate('finalPage')">☷ FINAL JANTRI</button>
-    <button onclick="navigate('rangePage')">⇄ FROM–TO</button>
-    <button onclick="navigate('messagePage')">▤ MESSAGE COPY</button>
-    <button onclick="navigate('calcPage')">▦ CALCULATED / TOTAL</button>
-    <button onclick="navigate('jodiPage')">↗ JODI PASTE</button>
-    <button onclick="navigate('ledgerPage')">☷ CURRENT LEDGER</button>
-    <button onclick="navigate('liveCalcPage')">🧮 LIVE CALCULATOR</button>
-    <button onclick="navigate('morePage')">⋯ MORE OPTIONS</button>
-    <button onclick="navigate('passPage')">🔒 PASSCODE</button>
-    <button onclick="navigate('helpPage')">? HELP</button>
-  </div>
-  <div class="panel">
-    <h2>Welcome to Jantri Ledger</h2>
-    <p>Har suvidha ka alag page hai. Calculation ke baad folder-wise chart aur Jantri Board preview update hoga.</p>
-    <button class="green" style="width:100%" onclick="navigate('calcPage')">OPEN CALCULATOR</button>
-  </div>
-</div>
-
-<section class="page panel hidden" id="calcPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
-  <h2>Message Paste / Calculator</h2>
-  <textarea id="message" placeholder="[12/25, 9:12 AM] M Amar Nath: Sg 87.07 into 60
-77.88.87.70 into 25
-[12/25, 9:12 AM] M Amar Nath: Fd 87.07 into 60
-77.88.87.70 into 25"></textarea>
+<section class="panel" id="calcPage">
+  <h2>Message Paste / Chart</h2>
+  <textarea id="message" placeholder="यहाँ मैसेज पेस्ट करें..."></textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
-    <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
-    <button class="red" onclick="closeInput()">CLOSE</button>
+    <button class="blue" onclick="calculateOnlyUnmultiplied()">SHOW UNMULTIPLIED</button>
+    <button class="red" onclick="clearChart()">CLEAR</button>
   </div>
-  <p class="small"><b>into</b>, <b>intu</b>, <b>rs</b> aur <b>(</b> brackets se alag-alag multiply hoga. Har folder ke hisab se compact chart update hoga.</p>
-  <h3>Calculation Chart</h3>
+  
+  <h3>Unmultiplied Items Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
       <thead>
         <tr>
           <th>S.NO.</th>
-          <th>NOT MULTIPLIED / UNCALCULATED LIST</th>
-          <th>NUMBER</th>
-          <th>MULTIPLY</th>
-          <th>TOTAL</th>
+          <th>UNMULTIPLIED TEXT / NUMBER</th>
         </tr>
       </thead>
       <tbody id="calcChartBody">
-        <tr class="empty-row"><td class="sno">1</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
-        <tr class="empty-row"><td class="sno">2</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
-        <tr class="empty-row"><td class="sno">3</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
-        <tr class="empty-row"><td class="sno">4</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
-        <tr class="empty-row"><td class="sno">5</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>
+        <!-- यहाँ सिर्फ वो आइटम आएंगे जो मल्टीप्लाई नहीं हुए -->
       </tbody>
     </table>
   </div>
-  <div class="actions chart-actions">
-    <button class="green" onclick="copyChartResult()">COPY RESULT</button>
-    <button class="green" onclick="addToLedger()">ADD TO LEDGER + UPDATE BOARD</button>
-    <button class="red" onclick="clearResult()">CLEAR</button>
-  </div>
-  <h3>Calculation Result</h3>
-  <div class="result" id="calcResult">Calculation result yahan aayega.</div>
-  <div class="actions">
-    <button class="green" onclick="copyResult()">COPY RESULT</button>
-    <button class="green" onclick="addToLedger()">ADD TO LEDGER + UPDATE BOARD</button>
-    <button class="red" onclick="clearResult()">CLEAR</button>
-  </div>
-</section>
-
-<section class="page panel hidden" id="liveCalcPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>LIVE CALCULATOR</span></div>
-  <h2>Live Calculator — सामान्य गणित</h2>
-  <textarea id="liveExpression" placeholder="अपना गणित यहाँ लिखें..." oninput="calculateLive()"></textarea>
-  <div class="actions-2">
-    <button class="blue" onclick="calculateLive()">CALCULATE</button>
-    <button class="pale" onclick="clearLiveCalc()">CLEAR</button>
-  </div>
-  <h3>Calculation Result</h3>
-  <div id="liveResult" class="result" aria-live="polite">परिणाम अपने-आप यहाँ दिखाई देगा।</div>
-</section>
-
-<section class="page panel hidden" id="boardPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>JANTRI BOARD</span></div>
-  <h2>Jantri Board — Number / Value</h2>
-  <div class="row">
-    <input id="boardFrom" type="number" value="1" min="0" max="999">
-    <input id="boardTo" type="number" value="100" min="1" max="999">
-  </div>
-  <div class="actions">
-    <button class="green" onclick="renderBoard()">CREATE BOARD</button>
-    <button class="green" onclick="selectAll()">SELECT ALL</button>
-    <button class="pale" onclick="unselectAll()">UNSELECT</button>
-  </div>
-  <div id="board" class="board"></div>
-  <div class="board-extra"><div class="tag">A.H.</div><div class="digit">1</div><div class="digit">2</div><div class="digit">3</div><div class="digit">4</div><div class="digit">5</div><div class="digit">6</div><div class="digit">7</div><div class="digit">8</div><div class="digit">9</div><div class="digit">0</div></div>
-  <div class="board-extra"><div class="tag">H.</div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div></div>
-  <div class="board-extra"><div class="tag redtag">B.H.</div><div class="digit">1</div><div class="digit">2</div><div class="digit">3</div><div class="digit">4</div><div class="digit">5</div><div class="digit">6</div><div class="digit">7</div><div class="digit">8</div><div class="digit">9</div><div class="digit">0</div></div>
-  <div class="board-extra"><div class="tag redtag">H.</div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div></div>
-  <div class="board-entry">
-    <label>Hruf-Type<select id="boardHruf"><option>A.H.</option><option>B.H.</option></select></label>
-    <label>Number<input id="boardNumber" placeholder="Number"></label>
-    <label>Amount<input id="boardAmount" type="number" placeholder="Amount"></label>
-    <button onclick="boardDone()">DONE</button>
-  </div>
-</section>
-
-<section class="page panel hidden" id="finalPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>FINAL JANTRI</span></div>
-  <h2>Final Jantri</h2>
-  <div id="finalText" class="result">अभी कोई डेटा नहीं।</div>
-  <h3>GRAND TOTAL: <span id="grandTotal">0</span></h3>
-  <div class="actions">
-    <button class="blue" onclick="downloadCSV()">CSV DOWNLOAD</button>
-    <button class="blue" onclick="shareData()">SHARE</button>
-    <button onclick="navigate('ledgerPage')">CURRENT LEDGER</button>
-  </div>
-</section>
-
-<section class="page panel hidden" id="ledgerPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CURRENT LEDGER</span></div>
-  <h2>Current Ledger</h2>
-  <div class="row">
-    <input id="manualNumber" placeholder="Number / Jodi">
-    <input id="manualValue" type="number" placeholder="Points">
-  </div>
-  <button class="green" style="width:100%" onclick="manualAdd()">ADD</button>
-  <table>
-    <thead><tr><th>No.</th><th>Number</th><th>Points</th><th>Action</th></tr></thead>
-    <tbody id="ledgerRows"></tbody>
-  </table>
-  <div class="total">Total Points: <span id="ledgerTotal">0</span></div>
-</section>
-
-<section class="page panel hidden" id="rangePage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>FROM–TO</span></div>
-  <h2>From–To Number Range</h2>
-  <div class="row">
-    <input id="rangeFrom" type="number" placeholder="From">
-    <input id="rangeTo" type="number" placeholder="To">
-  </div>
-  <button class="blue" style="width:100%" onclick="makeRange()">CREATE RANGE</button>
-  <div id="rangeResult" class="result"></div>
-</section>
-
-<section class="page panel hidden" id="messagePage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>MESSAGE COPY</span></div>
-  <h2>Find & Replace / Message Copy</h2>
-  <input id="findText" placeholder="Find: पुराना टेक्स्ट">
-  <input id="replaceText" placeholder="Replace: नया टेक्स्ट">
-  <div class="actions">
-    <button class="blue" onclick="findReplace()">FIND & REPLACE</button>
-    <button class="blue" onclick="removeSymbols()">REMOVE SYMBOLS</button>
-    <button class="green" onclick="useInCalculator()">USE IN CALCULATOR</button>
-  </div>
-  <textarea id="cleanMessage" placeholder="यहाँ मैसेज पेस्ट करें।"></textarea>
-  <button class="green" style="width:100%" onclick="copyClean()">COPY MESSAGE</button>
-  <div id="replaceStatus" class="result">Find & Replace का स्टेटस यहाँ दिखेगा।</div>
-</section>
-
-<section class="page panel hidden" id="jodiPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>JODI PASTE</span></div>
-  <h2>Jodi Paste</h2>
-  <textarea id="jodiInput" placeholder="98 89 70 07"></textarea>
-  <input id="jodiValue" type="number" value="10" placeholder="प्रति नंबर वैल्यू">
-  <button class="green" style="width:100%" onclick="addJodi()">ADD JODI TO LEDGER</button>
-</section>
-
-<section class="page panel hidden" id="morePage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>MORE OPTIONS</span></div>
-  <h2>More Options</h2>
-  <button class="blue" style="width:100%;margin:4px 0" onclick="navigate('ledgerPage')">CURRENT LEDGER</button>
-  <button class="blue" style="width:100%;margin:4px 0" onclick="navigate('liveCalcPage')">LIVE CALCULATOR</button>
-  <button class="blue" style="width:100%;margin:4px 0" onclick="downloadCSV()">DOWNLOAD CSV</button>
-  <button class="red" style="width:100%;margin:4px 0" onclick="clearLedger()">CLEAR CURRENT LEDGER</button>
-</section>
-
-<section class="page panel hidden" id="passPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>PASSCODE</span></div>
-  <h2>Change Passcode</h2>
-  <input id="newPass" type="password" placeholder="नया पासकोड">
-  <button class="blue" style="width:100%" onclick="savePass()">SAVE PASSCODE</button>
-  <div id="passStatus" class="result"></div>
-</section>
-
-<section class="page panel hidden" id="helpPage">
-  <div class="pagebar"><button onclick="goBack()">← BACK</button><span>HELP</span></div>
-  <h2>Help / इस्तेमाल कैसे करें</h2>
-  <ol style="padding-left:22px;line-height:1.7">
-    <li>CALCULATED / TOTAL पेज खोलकर अपना मैसेज पेस्ट करें।</li>
-    <li>Har folder ke hisab se compact 5-column chart update hoga.</li>
-    <li><b>into</b>, <b>intu</b>, <b>rs</b> aur <b>(</b> brackets se alag-alag multiply hoga.</li>
-  </ol>
 </section>
 </main>
 
 <script>
-let currentPage='homePage',historyPages=[],previewGroups=[],parseErrors=[],unmultipliedParts=[],palatNotes=[],ledger=[],selected=new Set(),passcode='';
-function loginApp(event){event.preventDefault();const name=$('loginName').value.trim().toLowerCase();const password=$('loginPassword').value;if(name==='kk'&&password==='8946'){$('loginScreen').classList.add('hidden');$('loginPassword').value='';$('loginError').textContent='';return false}$('loginError').textContent='Login या password गलत है।';$('loginPassword').value='';return false}
 const $=id=>document.getElementById(id);
-function navigate(id){if(currentPage!==id)historyPages.push(currentPage);$('homePage').classList.add('hidden');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');currentPage=id;window.scrollTo(0,0)}
-function goBack(){let prev=historyPages.pop()||'homePage';$('homePage').classList.toggle('hidden',prev!=='homePage');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));if(prev!=='homePage')$(prev).classList.remove('hidden');currentPage=prev;window.scrollTo(0,0)}
-function keyNum(n){return String(n).padStart(3,'0')}
-function nums(s){return s.match(/\d+/g)||[]}
 
-const SYMBOL_RE=/[,.!"':;/\-+#%×_`•°–—<>\[\]{}?|\\=*@$^&~]/g;
-
-function cleanSymbols(s){
- return (s||'').replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim();
+function calculateOnlyUnmultiplied() {
+    const text = $('message').value;
+    const lines = text.split('\n');
+    const tbody = $('calcChartBody');
+    tbody.innerHTML = '';
+    
+    let count = 1;
+    lines.forEach(line => {
+        // अगर लाइन में '(' या 'into' या 'rs' नहीं है, तो वो मल्टीप्लाई नहीं हुआ है
+        if (!line.includes('(') && !/into|intu|rs/i.test(line)) {
+            if(line.trim() !== '') {
+                let row = `<tr>
+                    <td>${count++}</td>
+                    <td class="uncalc">${line.trim()}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            }
+        }
+    });
 }
 
-function detectFolderKey(rawLine,currentFolder){
- const headerMatch=rawLine.match(/^\s*\[[^\]]*\]\s*[^:\n]*:\s*([A-Za-z]{2,6})\b/i);
- if(headerMatch)return headerMatch[1].toUpperCase();
- const folderMatch=rawLine.match(/\b(SG|FD|GB|GL|DS|GW|MR)\b(?=\s+\d)/i);
- if(folderMatch)return folderMatch[1].toUpperCase();
- return currentFolder||'';
+function clearChart() {
+    $('calcChartBody').innerHTML = '';
+    $('message').value = '';
 }
 
-function stripMessageHeader(rawLine){
- return rawLine.replace(/^\s*\[[^\]]*\]\s*[^:\n]*:\s*/,'');
+function pasteText(){
+    navigator.clipboard.readText().then(text => $('message').value = text);
 }
-
-function cleanBeforeBracket(rawLine){
- let removedText=[];
- let cleaned=rawLine.replace(/([^(\n]*)\(/g,(full,before)=>{
-  let noSym=before.replace(SYMBOL_RE,' ');
-  let kept=[];
-  noSym.split(/\s+/).filter(Boolean).forEach(tok=>{
-   if(/^\d+$/.test(tok)||/^(?:all|joda|andar|bahar|ya|a|b|ab|into|intu|rs|palt|plt|palat|writing|wp|write|cut|jodacut|jc)$/i.test(tok)){
-    kept.push(tok);
-   }else{
-    removedText.push(tok);
-   }
-  });
-  return kept.join(' ')+'(';
- });
- cleaned=cleaned.replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim();
- return {cleaned,removedText};
-}
-
-function collapseSameDigitToken(n){
- if(n.length>=2&&new Set(n.split('')).size===1){
-  return n[0]+n[0];
- }
- return n;
-}
-
-function isJodaToken(n){
- let c=collapseSameDigitToken(n);
- return c.length===2&&c[0]===c[1];
-}
-
-function normalizeRepeatedDigits(ns,keepDuplicates=false){
- let out=[];
- ns.forEach(n=>{
-  let collapsed=collapseSameDigitToken(n);
-  if(keepDuplicates||!out.includes(collapsed))out.push(collapsed);
- });
- return out;
-}
-
-function reverseToken(n){
- return collapseSameDigitToken(n).split('').reverse().join('');
-}
-
-function generateDigitPairs(token,excludeSame=false){
- const digits=token.split(''),out=[];
- for(const a of digits){
-  for(const b of digits){
-   if(excludeSame&&a===b)continue;
-   out.push(a+b);
-  }
- }
- return out;
-}
-
-function hasJodaCut(text){
- return /\b(?:joda\s*cut|jodacut|jc|write)\b/i.test(text||'');
-}
-
-function findPrevFreeEnd(occupied,pos){
- let best=0;
- for(const [a,b] of occupied){
-  if(b<=pos&&b>best)best=b;
- }
- return best;
-}
-
-function parseLine(rawLine,folder=''){
- let groups=[],occupied=[],lineUncalc=[],m;
- const bodyLine=stripMessageHeader(rawLine);
- const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine);
- if(removedText.length){
-  const msg='Removed: '+removedText.join(' ');
-  lineUncalc.push(msg);
-  unmultipliedParts.push((folder?'['+folder+'] ':'')+msg);
- }
-
- // -1. All joda Rule
- const allJodaRe=/\ball\s+joda\s*[/(]\s*(\d+(?:\.\d+)?)\s*\)?/gi;
- while((m=allJodaRe.exec(line))!==null){
-  let v=Number(m[1]);
-  let jodas=['11','22','33','44','55','66','77','88','99','00'];
-  groups.push({
-   folder,
-   numbersText:jodas.join(' '),
-   multiplyText:'10×'+v,
-   entries:jodas.map(n=>({number:keyNum(n),value:v})),
-   label:jodas.join(' ')+'=10×'+v+'='+(10*v)
-  });
-  occupied.push([m.index,allJodaRe.lastIndex]);
- }
-
- // 0. Haruf / AB Rule
- const harufRe=/((?:\d+(?:\s+\d+)*))\s+(?:(andar|bahar)(?:\s+ya\s+[ab])?|(ab))\s*\(\s*(\d+(?:\.\d+)?)\s*\)?/gi;
- while((m=harufRe.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index<b&&harufRe.lastIndex>a))continue;
-  let rawNs=normalizeRepeatedDigits(nums(m[1]),true);
-  if(!rawNs.length)continue;
-  let v=Number(m[4]),isAB=Boolean(m[3]);
-  if(isAB){
-   let pair=[rawNs[0],rawNs[0]];
-   groups.push({folder,numbersText:pair.join(' '),multiplyText:'2×'+v,entries:pair.map(n=>({number:keyNum(n),value:v/2})),totalOverride:v,label:pair.join(' ')+'=2×'+v+'='+v});
-  }else{
-   groups.push({folder,numbersText:rawNs.join(' '),multiplyText:rawNs.length+'×'+v,entries:rawNs.map(n=>({number:keyNum(n),value:v})),label:rawNs.join(' ')+'='+rawNs.length+'×'+v+'='+(rawNs.length*v)});
-  }
-  occupied.push([m.index,harufRe.lastIndex]);
- }
-
- // 1. Multi-bracket / Closed Bracket / Slash Palat / Writing / WP / Joda Cut / AB
- const bracketRe=/[/(]\s*(\d+(?:\.\d+)?)\s*([^()\n]*?)(?=[/(]|$|\)|\n)\)?(?:\s*(ab))?/gi;
- while((m=bracketRe.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index>=a&&m.index<b))continue;
-  let prevEnd=findPrevFreeEnd(occupied,m.index);
-  let sliceLeft=line.slice(prevEnd,m.index);
-  let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
-  if(!lm){
-   lineUncalc.push('Bracket: '+m[0]);
-   unmultipliedParts.push((folder?'['+folder+'] ':'')+'Bracket value: '+m[0]);
-   occupied.push([m.index,bracketRe.lastIndex]);
-   continue;
-  }
-  let start=prevEnd+sliceLeft.length-lm[0].length;
-  let rawNs=nums(lm[1]);
-  let v1=Number(m[1]),tail=(m[2]||'').trim();
-
-  let cleanEndOffset=0;
-  let kwMatch=tail.match(/^((?:(?:palt|plt|palat|writing)\s*\d+(?:\.\d+)?|\bwp\b|\bab\b|\bjoda\s*cut\b|\bjodacut\b|\bjc\b|\bwrite\b|\s)*)/i);
-  let validTail=(kwMatch?kwMatch[1]:'').trim();
-  if(validTail.length<tail.length){
-   let fullMatchText=m[0];
-   let tailIdx=fullMatchText.indexOf(tail);
-   if(tailIdx!==-1){
-    cleanEndOffset=m.index+tailIdx+validTail.length;
-   }
-  }
-  let endPos=cleanEndOffset>0?cleanEndOffset:bracketRe.lastIndex;
-
-  let isAB=Boolean(m[3])||/\bab\b/i.test(validTail);
-  let effVal=isAB?(v1*2):v1;
-  let palatMatch=validTail.match(/(palt|plt|palat|writing)\s*(\d+(?:\.\d+)?)/i);
-  let isWp=/\bwp\b/i.test(validTail);
-  let isCut=hasJodaCut(validTail)||hasJodaCut(line);
-
-  if(palatMatch){
-   let v2=Number(palatMatch[2]);
-   let base=normalizeRepeatedDigits(rawNs);
-   let revList=[];
-   base.forEach(n=>{
-    if(isJodaToken(n))return;
-    let rev=reverseToken(n);
-    if(rev!==n&&!revList.includes(rev))revList.push(rev);
-   });
-   if(base.length===1&&revList.length===1){
-    groups.push({folder,numbersText:base[0],multiplyText:'1×'+effVal,entries:[{number:keyNum(base[0]),value:effVal}],label:base[0]+' =1×'+effVal+'='+effVal});
-    if(v2>0){
-     groups.push({folder,numbersText:revList[0],multiplyText:'1×'+v2,entries:[{number:keyNum(revList[0]),value:v2}],label:revList[0]+'=1×'+v2+'='+v2});
-    }
-   }else{
-    groups.push({folder,numbersText:base.join(' '),multiplyText:base.length+'×'+effVal,entries:base.map(n=>({number:keyNum(n),value:effVal})),label:base.join(' ')+'='+base.length+'×'+effVal+'='+(base.length*effVal)});
-    if(revList.length&&v2>0){
-     groups.push({folder,numbersText:revList.join(' '),multiplyText:revList.length+'×'+v2,entries:revList.map(n=>({number:keyNum(n),value:v2})),label:revList.join(' ')+'='+revList.length+'×'+v2+'='+(revList.length*v2)});
-    }
-   }
-   occupied.push([start,endPos]);
-   continue;
-  }
-
-  if(isWp){
-   let base=normalizeRepeatedDigits(rawNs);
-   let entries=[],units=0,displayTokens=[];
-   base.forEach(n=>{
-    if(isJodaToken(n)){
-     entries.push({number:keyNum(n),value:effVal});
-     units+=1;
-     displayTokens.push(n);
-    }else{
-     let rev=reverseToken(n);
-     entries.push({number:keyNum(n),value:effVal*2});
-     units+=2;
-     displayTokens.push(n,rev);
-    }
-   });
-   groups.push({
-    folder,
-    numbersText:displayTokens.join(' '),
-    multiplyText:units+'×'+effVal,
-    entries,
-    totalOverride:units*effVal,
-    label:displayTokens.join('.')+'='+units+'×'+effVal+'='+(units*effVal)
-   });
-   occupied.push([start,endPos]);
-   continue;
-  }
-
-  if(rawNs.length===1&&rawNs[0].length>2&&new Set(rawNs[0].split('')).size>1){
-   let ns=generateDigitPairs(rawNs[0],isCut);
-   groups.push({
-    folder,
-    numbersText:ns.join(' '),
-    multiplyText:ns.length+'×'+effVal,
-    entries:ns.map(n=>({number:keyNum(n),value:effVal})),
-    label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)
-   });
-   occupied.push([start,endPos]);
-   continue;
-  }
-
-  let ns=normalizeRepeatedDigits(rawNs);
-  groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal,entries:ns.map(n=>({number:keyNum(n),value:effVal})),label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)});
-  occupied.push([start,endPos]);
- }
-
- // 2. INTO / INTU / RS
- const ir=/\b(?:into|intu|rs)\b/gi;
- while((m=ir.exec(line))!==null){
-  if(occupied.some(([a,b])=>m.index<b&&ir.lastIndex>a))continue;
-  let prevEnd=findPrevFreeEnd(occupied,m.index);
-  let sliceLeft=line.slice(prevEnd,m.index);
-  let right=line.slice(ir.lastIndex),ns=[],v=null,start=m.index,finish=ir.lastIndex;
-  let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
-  let rmPlat=right.match(/^\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat|writing)\s*(\d+(?:\.\d+)?)/i);
-  let rm=right.match(/^\s*(\d+(?:\.\d+)?)/);
-  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number((Number(rmPlat[1])+Number(rmPlat[2])).toFixed(8));start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rmPlat[0].length}
-  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rm[0].length}
-  if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
-   occupied.push([start,finish]);
-   groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+v,entries:ns.map(n=>({number:keyNum(n),value:v})),label:ns.join(' ')+'='+ns.length+'×'+v+'='+(ns.length*v)});
-  }
- }
-
- let chars=line.split('');
- occupied.forEach(([a,b])=>{for(let i=Math.max(0,a);i<Math.min(chars.length,b);i++)chars[i]=' '});
- let remainder=chars.join('')
-  .replace(/[()[\]{}]/g,' ')
-  .replace(/\b(?:all\s+joda|joda\s*cut|jodacut|jc|write|writing|palt|plt|palat|wp|andar|bahar|ya|a|b|ab|into|intu|rs)\b/gi,' ')
-  .replace(/\s+/g,' ')
-  .trim();
- if(remainder){
-  lineUncalc.push(remainder);
-  unmultipliedParts.push((folder?'['+folder+'] ':'')+remainder);
- }
- if(lineUncalc.length){
-  if(groups.length){
-   groups[0].uncalcText=(groups[0].uncalcText?groups[0].uncalcText+' | ':'')+lineUncalc.join(' | ');
-  }else{
-   groups.push({folder,uncalcText:lineUncalc.join(' | '),numbersText:'',multiplyText:'',entries:[],totalOverride:0,label:''});
-  }
- }
- return groups;
-}
-
-function groupTotal(g){
- if(typeof g.totalOverride==='number')return g.totalOverride;
- return (g.entries||[]).reduce((s,e)=>s+e.value,0);
-}
-
-function escapeHtml(s){
- return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
-
-function buildChartText(groups){
- if(!groups.length)return '';
- const buckets=new Map();
- groups.forEach(g=>{
-  const key=g.folder||'GENERAL';
-  if(!buckets.has(key))buckets.set(key,[]);
-  buckets.get(key).push(g);
- });
- let sno=0,grandSum=0,out=[];
- buckets.forEach((items,folder)=>{
-  out.push('FOLDER: '+folder);
-  let folderSum=0;
-  items.forEach(g=>{
-   const t=groupTotal(g);
-   const numText=g.numbersText||(g.entries||[]).map(e=>e.number).join(' ');
-   const mulText=g.multiplyText||'';
-   const uncalcText=g.uncalcText||'';
-   if(!numText&&!mulText&&!uncalcText)return;
-   sno+=1;
-   const hasCalc=Boolean(numText||mulText);
-   const rowTotal=hasCalc?t:0;
-   folderSum+=rowTotal;
-   out.push(sno+'. '+(uncalcText?'['+uncalcText+'] ':'')+(numText?numText+' ':'')+(mulText?mulText+' ':'')+(hasCalc?'= '+rowTotal:''));
-  });
-  grandSum+=folderSum;
-  out.push(folder+' TOTAL = '+folderSum);
- });
- out.push('GRAND TOTAL = '+grandSum);
- return out.join('\n');
-}
-
-function renderCalcChart(groups){
- const tbody=$('calcChartBody');
- if(!groups.length){
-  tbody.innerHTML=[1,2,3,4,5].map(i=>'<tr class="empty-row"><td class="sno">'+i+'</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td></tr>').join('');
-  return;
- }
- const buckets=new Map();
- groups.forEach(g=>{
-  const key=g.folder||'GENERAL';
-  if(!buckets.has(key))buckets.set(key,[]);
-  buckets.get(key).push(g);
- });
- let html='';
- let sno=0;
- let grandSum=0;
- buckets.forEach((items,folder)=>{
-  html+='<tr class="folder-row"><td colspan="5">FOLDER: '+escapeHtml(folder)+'</td></tr>';
-  let folderSum=0;
-  items.forEach(g=>{
-   const t=groupTotal(g);
-   const numText=g.numbersText||(g.entries||[]).map(e=>e.number).join(' ');
-   const mulText=g.multiplyText||'';
-   const uncalcText=g.uncalcText||'';
-   if(!numText&&!mulText&&!uncalcText)return;
-   sno+=1;
-   const hasCalc=Boolean(numText||mulText);
-   const rowTotal=hasCalc?t:0;
-   folderSum+=rowTotal;
-   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+escapeHtml(numText)+'</td><td class="mul">'+escapeHtml(mulText)+'</td><td class="tot">'+(hasCalc?rowTotal:'')+'</td></tr>';
-  });
-  grandSum+=folderSum;
-  html+='<tr class="folder-sub"><td colspan="4">'+escapeHtml(folder)+' TOTAL</td><td class="tot">'+folderSum+'</td></tr>';
- });
- html+='<tr class="grand-total"><td colspan="4">GRAND TOTAL</td><td class="tot">'+grandSum+'</td></tr>';
- tbody.innerHTML=html;
-}
-
-function calculate(){
- previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
- let activeFolder='';
- $('message').value.split(/\n/).forEach(l=>{
-  if(!l.trim())return;
-  activeFolder=detectFolderKey(l,activeFolder);
-  previewGroups.push(...parseLine(l,activeFolder));
- });
- renderCalcChart(previewGroups);
- let total=0,lines=[],idx=0;
- previewGroups.forEach(g=>{
-  let t=groupTotal(g);
-  total+=t;
-  if(g.label){
-   idx+=1;
-   lines.push('['+(g.folder||idx)+'] '+g.label);
-  }
- });
- if(unmultipliedParts.length){
-  lines.push('\n========== NOT MULTIPLIED / UNCALCULATED LIST ==========');
-  unmultipliedParts.forEach((x,i)=>lines.push((i+1)+'. '+x));
- }
- if(parseErrors.length)lines.push('\nERRORS:',...parseErrors);
- lines.push('--------------------','GROUPS = '+previewGroups.filter(g=>g.label).length,'GRAND TOTAL = '+total);
- $('calcResult').textContent=lines.join('\n');renderBoard();
-}
-function addToLedger(){if(!previewGroups.length)calculate();if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}previewGroups.forEach(g=>(g.entries||[]).forEach(e=>ledger.push({number:e.number,value:e.value})));previewGroups=[];palatNotes=[];renderCalcChart([]);renderLedger();renderBoard();navigate('boardPage')}
-function totals(preview=true){let o={};ledger.forEach(x=>o[x.number]=(o[x.number]||0)+x.value);if(preview)previewGroups.forEach(g=>(g.entries||[]).forEach(e=>{o[e.number]=(o[e.number]||0)+e.value}));return o}
-function renderBoard(){let a=Number($('boardFrom').value)||1,b=Number($('boardTo').value)||100;if(a<0||b<a||b>999||b-a>500){a=1;b=100}let vals=totals(true);$('board').innerHTML='';for(let i=a;i<=b;i++){let n=keyNum(i),el=document.createElement('button');el.className='tile'+(selected.has(n)?' selected':'');el.innerHTML='<strong>'+n+'</strong><span>'+(vals[n]||'')+'</span>';el.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderBoard()};$('board').appendChild(el)}$('points').textContent='POINTS: '+ledger.reduce((s,x)=>s+x.value,0)}
-function boardDone(){let n=$('boardNumber').value.trim(),v=Number($('boardAmount').value);if(!n||!Number.isFinite(v)||v<=0){alert('Number और Amount भरें।');return}ledger.push({number:keyNum(n),value:v});$('boardNumber').value='';$('boardAmount').value='';renderBoard();alert('Board और Ledger अपडेट हो गए।')}
-function selectAll(){for(let i=Number($('boardFrom').value)||1;i<=(Number($('boardTo').value)||100);i++)selected.add(keyNum(i));renderBoard()}function unselectAll(){selected.clear();renderBoard()}
-function renderLedger(){$('ledgerRows').innerHTML=ledger.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.number+'</td><td>'+x.value+'</td><td><button class="red" style="padding:6px" onclick="removeRow('+i+')">DELETE</button></td></tr>').join('');let sum=ledger.reduce((s,x)=>s+x.value,0);$('ledgerTotal').textContent=sum;$('grandTotal').textContent=sum;let o=totals(false);$('finalText').textContent=Object.keys(o).sort().map(n=>n+' = '+o[n]).join('\n')||'अभी कोई डेटा नहीं।';$('points').textContent='POINTS: '+sum;renderBoard()}
-function removeRow(i){ledger.splice(i,1);renderLedger()}function manualAdd(){let ns=nums($('manualNumber').value),v=Number($('manualValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और पॉइंट भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));$('manualNumber').value='';$('manualValue').value='';renderLedger()}
-function addJodi(){let ns=nums($('jodiInput').value),v=Number($('jodiValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और वैल्यू भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));renderLedger();navigate('ledgerPage')}
-function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];previewGroups=[];palatNotes=[];selected.clear();$('message').value='';$('calcResult').textContent='Calculation result yahan aayega.';renderCalcChart([]);renderLedger()}}
-function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];renderLedger()}}function clearResult(){previewGroups=[];unmultipliedParts=[];palatNotes=[];$('calcResult').textContent='Calculation result yahan aayega.';renderCalcChart([]);renderBoard()}function closeInput(){$('message').value=''}
-function pasteText(){navigator.clipboard?.readText().then(t=>{if(t)$('message').value=t}).catch(()=>alert('Message box में long-press करके Paste करें।'))}
-function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('cleanMessage');if(!f){$('replaceStatus').textContent='Find में टेक्स्ट लिखें।';return}let c=b.value.split(f).length-1;if(!c){$('replaceStatus').textContent='यह टेक्स्ट नहीं मिला।';return}b.value=b.value.split(f).join(r);$('replaceStatus').textContent=c+' बदलाव किए गए।'}
-function removeSymbols(){$('cleanMessage').value=cleanSymbols($('cleanMessage').value);$('replaceStatus').textContent='सभी सिंबल हटा दिए गए।'}
-function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('calcPage')}
-async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessage').value);$('replaceStatus').textContent='मैसेज कॉपी हो गया।'}catch(e){$('cleanMessage').select();document.execCommand('copy')}}
-async function copyTextFallback(text,msg){try{await navigator.clipboard.writeText(text);alert(msg)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();alert(msg)}}
-async function copyChartResult(){const text=buildChartText(previewGroups)||$('calcResult').textContent;if(!text.trim()){alert('Copy karne ke liye koi chart data nahi hai.');return}await copyTextFallback(text,'Chart result copy ho gaya.')}
-async function copyResult(){await copyTextFallback($('calcResult').textContent,'Result कॉपी हो गया।')}
-function makeRange(){let a=Number($('rangeFrom').value),b=Number($('rangeTo').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>999){alert('सही From–To भरें।');return}$('rangeResult').textContent=Array.from({length:b-a+1},(_,i)=>keyNum(a+i)).join(', ')}
-function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
-async function shareData(){let text=$('finalText').textContent+'\nGRAND TOTAL: '+$('grandTotal').textContent;if(navigator.share){try{await navigator.share({title:'Jantri Ledger',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('डेटा कॉपी हो गया।')}catch(e){alert(text)}}}
-function savePass(){if(!$('newPass').value){$('passStatus').textContent='पासकोड लिखें।';return}passcode=$('newPass').value;$('newPass').value='';$('passStatus').textContent='पासकोड इस पेज के खुले रहने तक सेट है।'}
-function calculateLive(){const raw=$('liveExpression').value.trim(),out=$('liveResult');if(!raw){out.textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';return;}if(!/^[0-9+\-*/().%\s]+$/.test(raw)){out.textContent='केवल अंक और सामान्य गणितीय चिन्ह इस्तेमाल करें।';return;}try{const n=Function('"use strict";return ('+raw+')')();if(typeof n!=='number'||!Number.isFinite(n))throw 0;out.textContent='Expression: '+raw+'\nResult: '+Number(n.toFixed(8)).toString();}catch(e){out.textContent='गणना सही नहीं है। एक्सप्रेशन जाँचें।';}}
-function clearLiveCalc(){$('liveExpression').value='';$('liveResult').textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';}
-
-renderLedger();
 </script>
 </body>
 </html>
