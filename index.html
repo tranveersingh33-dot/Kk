@@ -5,61 +5,61 @@
 <title>Jantri Ledger</title>
 <style>
 :root{--navy:#07183f;--green:#078b2c;--blue:#087ee8;--red:#e52d3c;--bg:#edf1f5;--border:#d8e0e8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#15213a;font-size:12px}
-header{background:var(--navy);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:bold}
-header small{font-size:11px;font-weight:normal}
-main{max-width:760px;margin:auto;padding:7px}
-button{border:0;border-radius:6px;background:var(--navy);color:#fff;padding:7px 6px;font-weight:bold;font-size:11px;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#15213a;font-size:13.5px}
+header{background:var(--navy);color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold}
+header small{font-size:12px;font-weight:normal}
+main{max-width:940px;margin:auto;padding:11px}
+button{border:0;border-radius:8px;background:var(--navy);color:#fff;padding:10px 9px;font-weight:bold;font-size:12.5px;cursor:pointer}
 button.green{background:var(--green)}button.blue{background:var(--blue)}button.red{background:var(--red)}button.pale{background:#e6edf5;color:#17223a}
-.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:7px}.menu button{border-radius:14px;padding:9px 5px}
-.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:7px}
-.panel{background:#fff;border:1px solid var(--border);border-radius:9px;padding:9px;margin:6px 0}
-h2{font-size:14px;margin:1px 0 8px}h3{margin:7px 0 4px;font-size:12px}
-input,textarea,select{font:inherit;width:100%;border:1px solid #c7d0d9;border-radius:6px;padding:6px 7px;margin:2px 0 5px;font-size:11px}
-textarea{min-height:76px;resize:vertical}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.actions button{min-height:32px}
-.chart-actions{margin:5px 0 6px}
-.actions-2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}.actions-2 button{min-height:30px}
-.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:6px;padding:7px;line-height:1.35;min-height:30px;font-size:11px}
-.calc-chart-wrap{overflow-x:auto;margin:3px 0 5px;background:#fff;border:1px solid #111}
-.calc-chart{width:100%;border-collapse:collapse;min-width:360px;background:#fff}
-.calc-chart th,.calc-chart td{border:1px solid #111;padding:1.5px 2px;font-size:8px;line-height:1.15;color:#111;vertical-align:top}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}.menu button{border-radius:18px;padding:12px 7px}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:13px;margin:8px 0}
+h2{font-size:17px;margin:2px 0 10px}h3{margin:10px 0 6px;font-size:14px}
+input,textarea,select{font:inherit;width:100%;border:1px solid #c7d0d9;border-radius:8px;padding:9px;margin:3px 0 7px;font-size:13px}
+textarea{min-height:105px;resize:vertical}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.actions button{min-height:40px}
+.chart-actions{margin:7px 0 9px}
+.actions-2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.actions-2 button{min-height:38px}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:8px;padding:10px;line-height:1.4;min-height:38px;font-size:12.5px}
+.calc-chart-wrap{overflow-x:auto;margin:4px 0 7px;background:#fff;border:1.5px solid #111}
+.calc-chart{width:100%;border-collapse:collapse;min-width:410px;background:#fff}
+.calc-chart th,.calc-chart td{border:1px solid #111;padding:3px 4px;font-size:9.5px;line-height:1.22;color:#111;vertical-align:top}
 .calc-chart th{text-align:center;font-weight:700;background:#eef1f4}
-.calc-chart td.sno{text-align:right;width:18px;font-variant-numeric:tabular-nums}
-.calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8;max-width:52px}
-.calc-chart td.num{text-align:left;word-break:break-word;max-width:66px}
-.calc-chart td.mul{text-align:left;white-space:nowrap;width:62px}
-.calc-chart td.tot{text-align:right;width:36px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.calc-chart td.joda{text-align:left;white-space:nowrap;width:36px;color:#334155;background:#f8fafc}
-.calc-chart td.jodawp{text-align:right;white-space:nowrap;width:62px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
+.calc-chart td.sno{text-align:right;width:22px;font-variant-numeric:tabular-nums}
+.calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8;max-width:64px}
+.calc-chart td.num{text-align:left;word-break:break-word;max-width:78px}
+.calc-chart td.mul{text-align:left;white-space:nowrap;width:72px}
+.calc-chart td.tot{text-align:right;width:44px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc-chart td.joda{text-align:left;white-space:nowrap;width:44px;color:#334155;background:#f8fafc}
+.calc-chart td.jodawp{text-align:right;white-space:nowrap;width:72px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
 .calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
-.calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:left;padding-left:4px}
-.calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:left;padding-left:4px;border-top:1.5px solid #111}
-.calc-chart tr.empty-row td{height:11px}
-#board{background:#c4ddfa;border:1.5px solid #7bb4e7;padding:4px;border-radius:4px}
-.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px 2px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:0;padding:0;background:transparent;color:#101827;border:0;border-radius:0;font-size:9px}
-.tile strong{font-size:9px;line-height:1;font-weight:800}
-.tile span{display:flex;align-items:center;justify-content:center;width:100%;height:19px;border:1.5px solid #c65b68;border-radius:6px;background:#d5e6fb;color:#21813d;font-size:8.5px;font-weight:bold}
+.calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:left;padding-left:6px}
+.calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:left;padding-left:6px;border-top:1.5px solid #111}
+.calc-chart tr.empty-row td{height:14px}
+#board{background:#c4ddfa;border:2px solid #7bb4e7;padding:6px;border-radius:5px}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:0;padding:0;background:transparent;color:#101827;border:0;border-radius:0;font-size:10px}
+.tile strong{font-size:10.5px;line-height:1.1;font-weight:800}
+.tile span{display:flex;align-items:center;justify-content:center;width:100%;height:24px;border:1.5px solid #c65b68;border-radius:7px;background:#d5e6fb;color:#21813d;font-size:9.5px;font-weight:bold}
 .tile.selected span{background:#b5edc4;border-color:#078b2c}
-.board-extra{display:grid;grid-template-columns:28px repeat(10,minmax(0,1fr));gap:2px;align-items:center;margin-top:3px;background:#c4ddfa;padding:1px 0}
-.board-extra .tag{font-weight:900;font-size:9px;text-align:center;color:#078b2c}
+.board-extra{display:grid;grid-template-columns:36px repeat(10,minmax(0,1fr));gap:3px;align-items:center;margin-top:4px;background:#c4ddfa;padding:2px}
+.board-extra .tag{font-weight:900;font-size:10.5px;text-align:center;color:#078b2c}
 .board-extra .tag.redtag{color:#c62d42}
-.board-extra .digit{font-size:9px;font-weight:800;text-align:center;color:#111}
-.board-extra .blank{height:18px;border:1.5px solid #c65b68;border-radius:5px;background:#d5e6fb;min-width:0}
-.board-entry{display:grid;grid-template-columns:1fr 1fr 1fr .8fr;gap:4px;align-items:end;margin-top:6px;background:#c4ddfa;padding:4px}
-.board-entry label{font-size:10px;font-weight:bold;color:#172d9b}
-.board-entry input,.board-entry select{margin:2px 0 0;padding:4px;border:1.5px solid #111;border-radius:0;background:#d5e6fb;min-width:0;font-size:10px}
-.board-entry button{padding:6px 2px;min-height:28px;background:#078b2c;font-size:10px}
-.hidden{display:none!important}.small{font-size:11px;color:#586579;line-height:1.3;margin:4px 0}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 3px;border-bottom:1px solid #dce3e9;font-size:11px}th{background:#f1f5f9}.total{background:#e2f5e8;color:#16833b;font-weight:bold;text-align:right;padding:8px;border-radius:6px;margin-top:5px;font-size:12px}
-.pagebar{display:flex;align-items:center;gap:6px;margin:0 0 7px}.pagebar button{padding:6px 9px}.pagebar span{font-weight:bold;font-size:12px}
-#loginScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#06183f,#123d75);display:flex;align-items:center;justify-content:center;padding:12px}
-.login-card{background:#fff;width:100%;max-width:300px;padding:16px;border-radius:12px;box-shadow:0 12px 32px #0005}
-.login-card h1{margin:0 0 3px;color:#07183f;text-align:center;font-size:18px}
-.login-card p{text-align:center;color:#657186;margin:0 0 10px;font-size:11px}
-.login-card button{width:100%;margin-top:4px;padding:9px}
-#loginError{color:#d52232;font-weight:bold;text-align:center;min-height:16px;margin-top:6px;font-size:11px}
+.board-extra .digit{font-size:10.5px;font-weight:800;text-align:center;color:#111}
+.board-extra .blank{display:flex;align-items:center;justify-content:center;height:24px;border:1.5px solid #c65b68;border-radius:6px;background:#d5e6fb;min-width:0;font-size:9.5px;font-weight:800;color:#0f5126}
+.board-entry{display:grid;grid-template-columns:1fr 1fr 1fr .85fr;gap:5px;align-items:end;margin-top:8px;background:#c4ddfa;padding:6px}
+.board-entry label{font-size:11px;font-weight:bold;color:#172d9b}
+.board-entry input,.board-entry select{margin:2px 0 0;padding:5px;border:1.5px solid #111;border-radius:0;background:#d5e6fb;min-width:0;font-size:11px}
+.board-entry button{padding:7px 4px;min-height:33px;background:#078b2c;font-size:11px}
+.hidden{display:none!important}.small{font-size:12px;color:#586579;line-height:1.38;margin:5px 0}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;border-bottom:1px solid #dce3e9;font-size:12px}th{background:#f1f5f9}.total{background:#e2f5e8;color:#16833b;font-weight:bold;text-align:right;padding:10px;border-radius:8px;margin-top:7px;font-size:13px}
+.pagebar{display:flex;align-items:center;gap:8px;margin:0 0 10px}.pagebar button{padding:7px 11px}.pagebar span{font-weight:bold;font-size:13px}
+#loginScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#06183f,#123d75);display:flex;align-items:center;justify-content:center;padding:16px}
+.login-card{background:#fff;width:100%;max-width:340px;padding:22px;border-radius:14px;box-shadow:0 14px 36px #0005}
+.login-card h1{margin:0 0 4px;color:#07183f;text-align:center;font-size:22px}
+.login-card p{text-align:center;color:#657186;margin:0 0 14px;font-size:12px}
+.login-card button{width:100%;margin-top:6px;padding:11px}
+#loginError{color:#d52232;font-weight:bold;text-align:center;min-height:18px;margin-top:8px;font-size:12px}
 </style>
 </head>
 
@@ -101,7 +101,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 3px;
   </div>
   <div class="panel">
     <h2>Welcome to Jantri Ledger</h2>
-    <p class="small">Har suvidha ka alag page hai. Calculation ke baad chart aur Jantri Board update hoga.</p>
+    <p class="small">Har suvidha ka alag page hai. Calculation ke baad chart aur Jantri Board (A.H./B.H. values ke saath) auto update hoga.</p>
     <button class="green" style="width:100%" onclick="navigate('calcPage')">OPEN CALCULATOR</button>
   </div>
 </div>
@@ -110,13 +110,15 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 3px;
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
   <textarea id="message">22 78 34(10 plt 5
-88 98 12(10 wp</textarea>
+88 98 12(10 wp
+5 andar(20
+7 bahar(30</textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. <b>andar/bahar/ab</b> Board ke A.H./B.H. mein auto add hoga.</p>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
@@ -173,12 +175,12 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 3px;
   </div>
   <div id="board" class="board"></div>
   <div class="board-extra"><div class="tag">A.H.</div><div class="digit">1</div><div class="digit">2</div><div class="digit">3</div><div class="digit">4</div><div class="digit">5</div><div class="digit">6</div><div class="digit">7</div><div class="digit">8</div><div class="digit">9</div><div class="digit">0</div></div>
-  <div class="board-extra"><div class="tag">H.</div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div></div>
+  <div class="board-extra"><div class="tag">H.</div><div class="blank" id="ah_1"></div><div class="blank" id="ah_2"></div><div class="blank" id="ah_3"></div><div class="blank" id="ah_4"></div><div class="blank" id="ah_5"></div><div class="blank" id="ah_6"></div><div class="blank" id="ah_7"></div><div class="blank" id="ah_8"></div><div class="blank" id="ah_9"></div><div class="blank" id="ah_0"></div></div>
   <div class="board-extra"><div class="tag redtag">B.H.</div><div class="digit">1</div><div class="digit">2</div><div class="digit">3</div><div class="digit">4</div><div class="digit">5</div><div class="digit">6</div><div class="digit">7</div><div class="digit">8</div><div class="digit">9</div><div class="digit">0</div></div>
-  <div class="board-extra"><div class="tag redtag">H.</div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div><div class="blank"></div></div>
+  <div class="board-extra"><div class="tag redtag">H.</div><div class="blank" id="bh_1"></div><div class="blank" id="bh_2"></div><div class="blank" id="bh_3"></div><div class="blank" id="bh_4"></div><div class="blank" id="bh_5"></div><div class="blank" id="bh_6"></div><div class="blank" id="bh_7"></div><div class="blank" id="bh_8"></div><div class="blank" id="bh_9"></div><div class="blank" id="bh_0"></div></div>
   <div class="board-entry">
-    <label>Hruf-Type<select id="boardHruf"><option>A.H.</option><option>B.H.</option></select></label>
-    <label>Number<input id="boardNumber" placeholder="Number"></label>
+    <label>Hruf-Type<select id="boardHruf"><option value="A.H.">A.H.</option><option value="B.H.">B.H.</option></select></label>
+    <label>Number<input id="boardNumber" placeholder="Digit (0-9) or Jodi"></label>
     <label>Amount<input id="boardAmount" type="number" placeholder="Amount"></label>
     <button onclick="boardDone()">DONE</button>
   </div>
@@ -248,10 +250,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 3px;
 <section class="page panel hidden" id="morePage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>MORE OPTIONS</span></div>
   <h2>More Options</h2>
-  <button class="blue" style="width:100%;margin:3px 0" onclick="navigate('ledgerPage')">CURRENT LEDGER</button>
-  <button class="blue" style="width:100%;margin:3px 0" onclick="navigate('liveCalcPage')">LIVE CALCULATOR</button>
-  <button class="blue" style="width:100%;margin:3px 0" onclick="downloadCSV()">DOWNLOAD CSV</button>
-  <button class="red" style="width:100%;margin:3px 0" onclick="clearLedger()">CLEAR CURRENT LEDGER</button>
+  <button class="blue" style="width:100%;margin:4px 0" onclick="navigate('ledgerPage')">CURRENT LEDGER</button>
+  <button class="blue" style="width:100%;margin:4px 0" onclick="navigate('liveCalcPage')">LIVE CALCULATOR</button>
+  <button class="blue" style="width:100%;margin:4px 0" onclick="downloadCSV()">DOWNLOAD CSV</button>
+  <button class="red" style="width:100%;margin:4px 0" onclick="clearLedger()">CLEAR CURRENT LEDGER</button>
 </section>
 
 <section class="page panel hidden" id="passPage">
@@ -265,16 +267,16 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 3px;
 <section class="page panel hidden" id="helpPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>HELP</span></div>
   <h2>Help</h2>
-  <ol style="padding-left:18px;line-height:1.5;font-size:11px">
+  <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
     <li>Login: KK, Default Password: 8946.</li>
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
-    <li>JODA WP TOTAL mein sirf joda ka total aayega.</li>
+    <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
   </ol>
 </section>
 </main>
 
 <script>
-let currentPage='homePage',historyPages=[],previewGroups=[],parseErrors=[],unmultipliedParts=[],palatNotes=[],ledger=[],selected=new Set(),passcode='8946';
+let currentPage='homePage',historyPages=[],previewGroups=[],parseErrors=[],unmultipliedParts=[],palatNotes=[],ledger=[],hrufLedger=[],selected=new Set(),passcode='8946';
 const $=id=>document.getElementById(id);
 
 function loginApp(event){
@@ -379,13 +381,24 @@ function parseLine(rawLine,folder=''){
   if(occupied.some(([a,b])=>m.index<b&&harufRe.lastIndex>a))continue;
   let rawNs=normalizeRepeatedDigits(nums(m[1]),true);
   if(!rawNs.length)continue;
-  let v=Number(m[4]),isAB=Boolean(m[3]);
-  if(isAB){
-   let pair=[rawNs[0],rawNs[0]];
-   groups.push({folder,numbersText:pair.join(' '),multiplyText:'2×'+v+'='+v,entries:pair.map(n=>({number:keyNum(n),value:v/2})),totalOverride:v,label:pair.join(' ')+'=2×'+v+'='+v});
+  let v=Number(m[4]),mode=(m[2]||m[3]||'').toLowerCase();
+  let hEntries=[];
+  if(mode==='andar'){
+   rawNs.forEach(d=>hEntries.push({type:'A.H.',digit:d.slice(-1),value:v}));
+  }else if(mode==='bahar'){
+   rawNs.forEach(d=>hEntries.push({type:'B.H.',digit:d.slice(-1),value:v}));
   }else{
-   groups.push({folder,numbersText:rawNs.join(' '),multiplyText:rawNs.length+'×'+v+'='+(rawNs.length*v),entries:rawNs.map(n=>({number:keyNum(n),value:v})),label:rawNs.join(' ')+'='+rawNs.length+'×'+v+'='+(rawNs.length*v)});
+   let d=rawNs[0].slice(-1);
+   hEntries.push({type:'A.H.',digit:d,value:v},{type:'B.H.',digit:d,value:v});
   }
+  groups.push({
+   folder,
+   numbersText:rawNs.join(' ')+' '+mode.toUpperCase(),
+   multiplyText:hEntries.length+'×'+v+'='+(hEntries.length*v),
+   hrufEntries:hEntries,
+   entries:[],
+   totalOverride:hEntries.length*v
+  });
   occupied.push([m.index,harufRe.lastIndex]);
  }
 
@@ -440,18 +453,9 @@ function parseLine(rawLine,folder=''){
     ...jodaList.map(n=>({number:keyNum(n),value:v2}))
    ];
    groups.push({
-    folder,
-    numbersText:base.join(' '),
-    multiplyText:base.length+'×'+effVal+'='+baseTotal,
-    palatNumbersText:revList.join(' '),
-    palatMultiplyText:revList.length?(revList.length+'×'+v2+'='+palatTotal):'',
-    palatTotal,
-    jodaText:jodaList.join(' '),
-    jodaWpTotal,
-    jodaWpMultiplyText,
-    entries,
-    totalOverride:baseTotal,
-    label:base.join(' ')+'='+base.length+'×'+effVal+'='+baseTotal
+    folder,numbersText:base.join(' '),multiplyText:base.length+'×'+effVal+'='+baseTotal,
+    palatNumbersText:revList.join(' '),palatMultiplyText:revList.length?(revList.length+'×'+v2+'='+palatTotal):'',
+    palatTotal,jodaText:jodaList.join(' '),jodaWpTotal,jodaWpMultiplyText,entries,totalOverride:baseTotal
    });
    occupied.push([start,endPos]);
    continue;
@@ -475,18 +479,9 @@ function parseLine(rawLine,folder=''){
     ...jodaList.map(n=>({number:keyNum(n),value:effVal}))
    ];
    groups.push({
-    folder,
-    numbersText:base.join(' '),
-    multiplyText:base.length+'×'+effVal+'='+baseTotal,
-    palatNumbersText:revList.join(' '),
-    palatMultiplyText:revList.length?(revList.length+'×'+effVal+'='+palatTotal):'',
-    palatTotal,
-    jodaText:jodaList.join(' '),
-    jodaWpTotal,
-    jodaWpMultiplyText,
-    entries,
-    totalOverride:baseTotal,
-    label:base.join(' ')+'='+base.length+'×'+effVal+'='+baseTotal
+    folder,numbersText:base.join(' '),multiplyText:base.length+'×'+effVal+'='+baseTotal,
+    palatNumbersText:revList.join(' '),palatMultiplyText:revList.length?(revList.length+'×'+effVal+'='+palatTotal):'',
+    palatTotal,jodaText:jodaList.join(' '),jodaWpTotal,jodaWpMultiplyText,entries,totalOverride:baseTotal
    });
    occupied.push([start,endPos]);
    continue;
@@ -494,13 +489,13 @@ function parseLine(rawLine,folder=''){
 
   if(rawNs.length===1&&rawNs[0].length>2&&new Set(rawNs[0].split('')).size>1){
    let ns=generateDigitPairs(rawNs[0],isCut);
-   groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal})),label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)});
+   groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal}))});
    occupied.push([start,endPos]);
    continue;
   }
 
   let ns=normalizeRepeatedDigits(rawNs);
-  groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal})),label:ns.join(' ')+'='+ns.length+'×'+effVal+'='+(ns.length*effVal)});
+  groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal}))});
   occupied.push([start,endPos]);
  }
 
@@ -530,7 +525,7 @@ function parseLine(rawLine,folder=''){
     jodaWpMultiplyText=jodaList.length?(jodaList.join(' ')+'='+jodaList.length+'×'+pVal+'='+jodaWpTotal):'';
     palatEntries=[...revList.map(n=>({number:keyNum(n),value:pVal})),...jodaList.map(n=>({number:keyNum(n),value:pVal}))];
    }
-   groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+v+'='+(ns.length*v),palatNumbersText:revList.join(' '),palatMultiplyText:revList.length?(revList.length+'×'+pVal+'='+palatBonus):'',palatTotal:palatBonus,jodaText:jodaList.join(' '),jodaWpTotal,jodaWpMultiplyText,entries:[...ns.map(n=>({number:keyNum(n),value:v})),...palatEntries],totalOverride:ns.length*v,label:ns.join(' ')+'='+ns.length+'×'+v+'='+(ns.length*v)});
+   groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+v+'='+(ns.length*v),palatNumbersText:revList.join(' '),palatMultiplyText:revList.length?(revList.length+'×'+pVal+'='+palatBonus):'',palatTotal:palatBonus,jodaText:jodaList.join(' '),jodaWpTotal,jodaWpMultiplyText,entries:[...ns.map(n=>({number:keyNum(n),value:v})),...palatEntries],totalOverride:ns.length*v});
   }
  }
 
@@ -542,7 +537,7 @@ function parseLine(rawLine,folder=''){
   const cleanUncalc=lineUncalc.map(formatUncalcItem).filter(Boolean).join(', ');
   if(cleanUncalc){
    if(groups.length)groups[0].uncalcText=(groups[0].uncalcText?groups[0].uncalcText+', ':'')+cleanUncalc;
-   else groups.push({folder,uncalcText:cleanUncalc,numbersText:'',multiplyText:'',entries:[],totalOverride:0,label:''});
+   else groups.push({folder,uncalcText:cleanUncalc,numbersText:'',multiplyText:'',entries:[],totalOverride:0});
   }
  }
  return groups;
@@ -620,6 +615,27 @@ function renderCalcChart(groups){
  tbody.innerHTML=html;
 }
 
+function hrufTotals(preview=true){
+ const ah={},bh={};
+ hrufLedger.forEach(x=>{if(x.type==='A.H.')ah[x.digit]=(ah[x.digit]||0)+x.value;else bh[x.digit]=(bh[x.digit]||0)+x.value});
+ if(preview){
+  previewGroups.forEach(g=>(g.hrufEntries||[]).forEach(x=>{
+   if(x.type==='A.H.')ah[x.digit]=(ah[x.digit]||0)+x.value;
+   else bh[x.digit]=(bh[x.digit]||0)+x.value;
+  }));
+ }
+ return {ah,bh};
+}
+
+function renderHrufBoxes(){
+ const {ah,bh}=hrufTotals(true);
+ ['1','2','3','4','5','6','7','8','9','0'].forEach(d=>{
+  const aEl=$('ah_'+d),bEl=$('bh_'+d);
+  if(aEl)aEl.textContent=ah[d]||'';
+  if(bEl)bEl.textContent=bh[d]||'';
+ });
+}
+
 function calculate(){
  previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
  let activeFolder='';
@@ -631,16 +647,82 @@ function calculate(){
  renderCalcChart(previewGroups);
  renderBoard();
 }
-function addToLedger(){if(!previewGroups.length)calculate();if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}previewGroups.forEach(g=>(g.entries||[]).forEach(e=>ledger.push({number:e.number,value:e.value})));previewGroups=[];palatNotes=[];renderCalcChart([]);renderLedger();renderBoard();navigate('boardPage')}
+
+function addToLedger(){
+ if(!previewGroups.length)calculate();
+ if(!previewGroups.length){alert('पहले नंबर और वैल्यू डालें।');return}
+ previewGroups.forEach(g=>{
+  (g.entries||[]).forEach(e=>ledger.push({number:e.number,value:e.value}));
+  (g.hrufEntries||[]).forEach(h=>hrufLedger.push({type:h.type,digit:h.digit,value:h.value}));
+ });
+ previewGroups=[];palatNotes=[];renderCalcChart([]);renderLedger();renderBoard();navigate('boardPage');
+}
+
 function totals(preview=true){let o={};ledger.forEach(x=>o[x.number]=(o[x.number]||0)+x.value);if(preview)previewGroups.forEach(g=>(g.entries||[]).forEach(e=>{o[e.number]=(o[e.number]||0)+e.value}));return o}
-function renderBoard(){let a=Number($('boardFrom').value)||1,b=Number($('boardTo').value)||100;if(a<0||b<a||b>999||b-a>500){a=1;b=100}let vals=totals(true);$('board').innerHTML='';for(let i=a;i<=b;i++){let n=keyNum(i),el=document.createElement('button');el.className='tile'+(selected.has(n)?' selected':'');el.innerHTML='<strong>'+n+'</strong><span>'+(vals[n]||'')+'</span>';el.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderBoard()};$('board').appendChild(el)}$('points').textContent='POINTS: '+ledger.reduce((s,x)=>s+x.value,0)}
-function boardDone(){let n=$('boardNumber').value.trim(),v=Number($('boardAmount').value);if(!n||!Number.isFinite(v)||v<=0){alert('Number और Amount भरें।');return}ledger.push({number:keyNum(n),value:v});$('boardNumber').value='';$('boardAmount').value='';renderBoard();alert('Board और Ledger अपडेट हो गए।')}
-function selectAll(){for(let i=Number($('boardFrom').value)||1;i<=(Number($('boardTo').value)||100);i++)selected.add(keyNum(i));renderBoard()}function unselectAll(){selected.clear();renderBoard()}
-function renderLedger(){$('ledgerRows').innerHTML=ledger.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.number+'</td><td>'+x.value+'</td><td><button class="red" style="padding:3px 6px" onclick="removeRow('+i+')">DEL</button></td></tr>').join('');let sum=ledger.reduce((s,x)=>s+x.value,0);$('ledgerTotal').textContent=sum;$('grandTotal').textContent=sum;let o=totals(false);$('finalText').textContent=Object.keys(o).sort().map(n=>n+' = '+o[n]).join('\n')||'अभी कोई डेटा नहीं।';$('points').textContent='POINTS: '+sum;renderBoard()}
-function removeRow(i){ledger.splice(i,1);renderLedger()}function manualAdd(){let ns=nums($('manualNumber').value),v=Number($('manualValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और पॉइंट भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));$('manualNumber').value='';$('manualValue').value='';renderLedger()}
+function totalPoints(){return ledger.reduce((s,x)=>s+x.value,0)+hrufLedger.reduce((s,x)=>s+x.value,0)}
+
+function renderBoard(){
+ let a=Number($('boardFrom').value)||1,b=Number($('boardTo').value)||100;
+ if(a<0||b<a||b>999||b-a>500){a=1;b=100}
+ let vals=totals(true);
+ $('board').innerHTML='';
+ for(let i=a;i<=b;i++){
+  let n=keyNum(i),el=document.createElement('button');
+  el.className='tile'+(selected.has(n)?' selected':'');
+  el.innerHTML='<strong>'+n+'</strong><span>'+(vals[n]||'')+'</span>';
+  el.onclick=()=>{selected.has(n)?selected.delete(n):selected.add(n);renderBoard()};
+  $('board').appendChild(el);
+ }
+ renderHrufBoxes();
+ $('points').textContent='POINTS: '+totalPoints();
+}
+
+function boardDone(){
+ const type=$('boardHruf').value;
+ const rawNum=$('boardNumber').value.trim();
+ const v=Number($('boardAmount').value);
+ if(!rawNum||!Number.isFinite(v)||v<=0){alert('Number और Amount भरें।');return}
+ if(/^\d$/.test(rawNum)){
+  hrufLedger.push({type,digit:rawNum,value:v});
+ }else{
+  ledger.push({number:keyNum(rawNum),value:v});
+ }
+ $('boardNumber').value='';$('boardAmount').value='';
+ renderLedger();renderBoard();
+ alert('Board और Ledger अपडेट हो गए।');
+}
+
+function selectAll(){for(let i=Number($('boardFrom').value)||1;i<=(Number($('boardTo').value)||100);i++)selected.add(keyNum(i));renderBoard()}
+function unselectAll(){selected.clear();renderBoard()}
+
+function renderLedger(){
+ const rows=[
+  ...ledger.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+x.number+'</td><td>'+x.value+'</td><td><button class="red" style="padding:3px 7px" onclick="removeRow('+i+')">DEL</button></td></tr>'),
+  ...hrufLedger.map((x,i)=>'<tr><td>H'+(i+1)+'</td><td>'+x.type+' '+x.digit+'</td><td>'+x.value+'</td><td><button class="red" style="padding:3px 7px" onclick="removeHrufRow('+i+')">DEL</button></td></tr>')
+ ];
+ $('ledgerRows').innerHTML=rows.join('');
+ const sum=totalPoints();
+ $('ledgerTotal').textContent=sum;$('grandTotal').textContent=sum;
+ const o=totals(false);
+ const {ah,bh}=hrufTotals(false);
+ const hLines=[
+  ...Object.keys(ah).sort().map(d=>'A.H. '+d+' = '+ah[d]),
+  ...Object.keys(bh).sort().map(d=>'B.H. '+d+' = '+bh[d])
+ ];
+ const jLines=Object.keys(o).sort().map(n=>n+' = '+o[n]);
+ $('finalText').textContent=[...jLines,...hLines].join('\n')||'अभी कोई डेटा नहीं।';
+ $('points').textContent='POINTS: '+sum;
+ renderBoard();
+}
+
+function removeRow(i){ledger.splice(i,1);renderLedger()}
+function removeHrufRow(i){hrufLedger.splice(i,1);renderLedger()}
+function manualAdd(){let ns=nums($('manualNumber').value),v=Number($('manualValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और पॉइंट भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));$('manualNumber').value='';$('manualValue').value='';renderLedger()}
 function addJodi(){let ns=nums($('jodiInput').value),v=Number($('jodiValue').value);if(!ns.length||!Number.isFinite(v)||v<0){alert('नंबर और वैल्यू भरें।');return}ns.forEach(n=>ledger.push({number:keyNum(n),value:v}));renderLedger();navigate('ledgerPage')}
-function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];previewGroups=[];palatNotes=[];selected.clear();$('message').value='';renderCalcChart([]);renderLedger()}}
-function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];renderLedger()}}function clearResult(){previewGroups=[];unmultipliedParts=[];palatNotes=[];renderCalcChart([]);renderBoard()}function closeInput(){$('message').value=''}
+function deleteAll(){if(confirm('सभी डेटा साफ़ करें?')){ledger=[];hrufLedger=[];previewGroups=[];palatNotes=[];selected.clear();$('message').value='';renderCalcChart([]);renderLedger()}}
+function clearLedger(){if(confirm('Current Ledger साफ़ करें?')){ledger=[];hrufLedger=[];renderLedger()}}
+function clearResult(){previewGroups=[];unmultipliedParts=[];palatNotes=[];renderCalcChart([]);renderBoard()}
+function closeInput(){$('message').value=''}
 function pasteText(){navigator.clipboard?.readText().then(t=>{if(t)$('message').value=t}).catch(()=>alert('Message box में long-press करके Paste करें।'))}
 function findReplace(){let f=$('findText').value,r=$('replaceText').value,b=$('cleanMessage');if(!f){$('replaceStatus').textContent='Find में टेक्स्ट लिखें।';return}let c=b.value.split(f).length-1;if(!c){$('replaceStatus').textContent='यह टेक्स्ट नहीं मिला।';return}b.value=b.value.split(f).join(r);$('replaceStatus').textContent=c+' बदलाव किए गए।'}
 function removeSymbols(){$('cleanMessage').value=cleanSymbols($('cleanMessage').value);$('replaceStatus').textContent='सभी सिंबल हटा दिए गए।'}
@@ -649,7 +731,7 @@ async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessa
 async function copyTextFallback(text,msg){try{await navigator.clipboard.writeText(text);alert(msg)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();alert(msg)}}
 async function copyChartResult(){const text=buildChartText(previewGroups);if(!text.trim()){alert('Copy karne ke liye koi chart data nahi hai.');return}await copyTextFallback(text,'Chart result copy ho gaya.')}
 function makeRange(){let a=Number($('rangeFrom').value),b=Number($('rangeTo').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>999){alert('सही From–To भरें।');return}$('rangeResult').textContent=Array.from({length:b-a+1},(_,i)=>keyNum(a+i)).join(', ')}
-function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
+function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value]),...hrufLedger.map(x=>[x.type+' '+x.digit,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
 async function shareData(){let text=$('finalText').textContent+'\nGRAND TOTAL: '+$('grandTotal').textContent;if(navigator.share){try{await navigator.share({title:'Jantri Ledger',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('डेटा कॉपी हो गया।')}catch(e){alert(text)}}}
 function savePass(){const v=$('newPass').value.trim();if(!v){$('passStatus').textContent='पासकोड लिखें।';return}passcode=v;$('newPass').value='';$('passStatus').textContent='नया पासकोड सेट हो गया है।'}
 function calculateLive(){const raw=$('liveExpression').value.trim(),out=$('liveResult');if(!raw){out.textContent='परिणाम अपने-आप यहाँ दिखाई देगा।';return;}if(!/^[0-9+\-*/().%\s]+$/.test(raw)){out.textContent='केवल अंक और सामान्य गणितीय चिन्ह इस्तेमाल करें।';return;}try{const n=Function('"use strict";return ('+raw+')')();if(typeof n!=='number'||!Number.isFinite(n))throw 0;out.textContent='Expression: '+raw+'\nResult: '+Number(n.toFixed(8)).toString();}catch(e){out.textContent='गणना सही नहीं है। एक्सप्रेशन जाँचें।';}}
