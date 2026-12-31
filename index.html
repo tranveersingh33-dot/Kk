@@ -60,6 +60,15 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
 .login-card p{text-align:center;color:#657186;margin:0 0 14px;font-size:12px}
 .login-card button{width:100%;margin-top:6px;padding:11px}
 #loginError{color:#d52232;font-weight:bold;text-align:center;min-height:18px;margin-top:8px;font-size:12px}
+#exitModal{position:fixed;inset:0;z-index:10000;background:#00000073;display:flex;align-items:center;justify-content:center;padding:20px}
+.exit-card{width:100%;max-width:320px;background:#f4f4f6;border-radius:14px;overflow:hidden;box-shadow:0 16px 40px #0006;text-align:center}
+.exit-body{padding:18px 16px 16px}
+.exit-body h2{margin:0 0 6px;font-size:18px;color:#111}
+.exit-body p{margin:0;font-size:13px;color:#3c3c43}
+.exit-actions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #c6c6c8}
+.exit-actions button{background:transparent;border-radius:0;padding:13px 10px;font-size:16px;font-weight:600}
+.exit-cancel{color:#007aff;border-right:1px solid #c6c6c8!important}
+.exit-confirm{color:#ff3b30}
 </style>
 </head>
 
@@ -67,7 +76,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
 <div id="loginScreen">
   <form class="login-card" onsubmit="loginApp(event)">
     <h1>KK writing OR</h1>
-    <p>Jantri Ledger Login (Default: KK / 8946)</p>
+    <p>Jantri Ledger Login</p>
     <label for="loginName"><b>LOGIN</b></label>
     <input id="loginName" type="text" value="KK" autocomplete="username" required>
     <label for="loginPassword"><b>PASSWORD</b></label>
@@ -75,6 +84,19 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
     <button class="green" type="submit">LOGIN / OPEN PAGE</button>
     <div id="loginError" role="alert"></div>
   </form>
+</div>
+
+<div id="exitModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+  <div class="exit-card">
+    <div class="exit-body">
+      <h2 id="exitTitle">Exit Application?</h2>
+      <p>Any unsaved progress may be lost.</p>
+    </div>
+    <div class="exit-actions">
+      <button type="button" class="exit-cancel" onclick="closeExitModal()">Cancel</button>
+      <button type="button" class="exit-confirm" onclick="confirmExitApp()">Exit</button>
+    </div>
+  </div>
 </div>
 
 <header><span>Jantri Ledger</span><small id="points">POINTS: 0</small></header>
@@ -102,7 +124,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
   <div class="panel">
     <h2>Welcome to Jantri Ledger</h2>
     <p class="small">Har suvidha ka alag page hai. Calculation ke baad chart aur Jantri Board (A.H./B.H. values ke saath) auto update hoga.</p>
-    <button class="green" style="width:100%" onclick="navigate('calcPage')">OPEN CALCULATOR</button>
+    <div class="actions-2">
+      <button class="green" onclick="navigate('calcPage')">OPEN CALCULATOR</button>
+      <button class="pale" onclick="openExitModal()">EXIT</button>
+    </div>
   </div>
 </div>
 
@@ -268,9 +293,9 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>HELP</span></div>
   <h2>Help</h2>
   <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
-    <li>Login: KK, Default Password: 8946.</li>
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
     <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
+    <li>Home page se back karne par Exit confirmation aayega.</li>
   </ol>
 </section>
 </main>
@@ -287,11 +312,29 @@ function loginApp(event){
   $('loginScreen').style.display='none';
   $('loginPassword').value='';
   $('loginError').textContent='';
+  history.pushState({exitGuard:true},'');
   return;
  }
- $('loginError').textContent='Login या password गलत है। (Default: KK / 8946)';
+ $('loginError').textContent='Login या password गलत है।';
  $('loginPassword').value='';
 }
+
+function openExitModal(){$('exitModal').classList.remove('hidden')}
+function closeExitModal(){$('exitModal').classList.add('hidden')}
+function confirmExitApp(){
+ closeExitModal();
+ window.close();
+ $('loginScreen').style.display='flex';
+ $('loginPassword').value='';
+ $('loginError').textContent='Application closed.';
+}
+
+window.addEventListener('popstate',()=>{
+ if($('loginScreen').style.display==='none'){
+  if(currentPage!=='homePage'){goBack();history.pushState({exitGuard:true},'');}
+  else{openExitModal();history.pushState({exitGuard:true},'');}
+ }
+});
 
 function navigate(id){if(currentPage!==id)historyPages.push(currentPage);$('homePage').classList.add('hidden');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');currentPage=id;window.scrollTo(0,0)}
 function goBack(){let prev=historyPages.pop()||'homePage';$('homePage').classList.toggle('hidden',prev!=='homePage');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));if(prev!=='homePage')$(prev).classList.remove('hidden');currentPage=prev;window.scrollTo(0,0)}
