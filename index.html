@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#15213a;font-size:13.5px}
 header{background:var(--navy);color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold}
 header small{font-size:12px;font-weight:normal}
-main{max-width:940px;margin:auto;padding:11px}
+main{max-width:980px;margin:auto;padding:11px}
 button{border:0;border-radius:8px;background:var(--navy);color:#fff;padding:10px 9px;font-weight:bold;font-size:12.5px;cursor:pointer}
 button.green{background:var(--green)}button.blue{background:var(--blue)}button.red{background:var(--red)}button.pale{background:#e6edf5;color:#17223a}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}.menu button{border-radius:18px;padding:12px 7px}
@@ -22,7 +22,7 @@ textarea{min-height:105px;resize:vertical}.row{display:grid;grid-template-column
 .actions-2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.actions-2 button{min-height:38px}
 .result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:8px;padding:10px;line-height:1.4;min-height:38px;font-size:12.5px}
 .calc-chart-wrap{overflow-x:auto;margin:4px 0 7px;background:#fff;border:1.5px solid #111}
-.calc-chart{width:100%;border-collapse:collapse;min-width:410px;background:#fff}
+.calc-chart{width:100%;border-collapse:collapse;min-width:520px;background:#fff}
 .calc-chart th,.calc-chart td{border:1px solid #111;padding:3px 4px;font-size:9.5px;line-height:1.22;color:#111;vertical-align:top}
 .calc-chart th{text-align:center;font-weight:700;background:#eef1f4}
 .calc-chart td.sno{text-align:right;width:22px;font-variant-numeric:tabular-nums}
@@ -32,7 +32,9 @@ textarea{min-height:105px;resize:vertical}.row{display:grid;grid-template-column
 .calc-chart td.tot{text-align:right;width:44px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .calc-chart td.joda{text-align:left;white-space:nowrap;width:44px;color:#334155;background:#f8fafc}
 .calc-chart td.jodawp{text-align:right;white-space:nowrap;width:72px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
+.calc-chart td.blocktot{text-align:right;white-space:nowrap;width:76px;color:#07183f;background:#eef5ff;font-weight:700;font-variant-numeric:tabular-nums}
 .calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
+.calc-chart tr.block-row td{background:#f7f4e6;font-weight:700;color:#4a3b00;text-align:left}
 .calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:left;padding-left:6px}
 .calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:left;padding-left:6px;border-top:1.5px solid #111}
 .calc-chart tr.empty-row td{height:14px}
@@ -134,16 +136,16 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message">22 78 34(10 plt 5
-88 98 12(10 wp
-5 andar(20
-7 bahar(30</textarea>
+  <textarea id="message">[1/1, 5:59 PM] M Amar Nath: 82.83.85.89.90.92.93.95.96.98.99.(30) fb
+[1/1, 5:59 PM] M Amar Nath:
+ 38.39.40.42.45.(20)
+[1/1, 5:59 PM] M Amar Nath: 01.02.04.07.08.12.13.14.(10)</textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. <b>andar/bahar/ab</b> Board ke A.H./B.H. mein auto add hoga.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Har <b>[time] Name:</b> block ka total agle block tak <b>TIME / BLOCK TOTAL</b> mein aayega.</p>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
@@ -156,14 +158,15 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
           <th>TOTAL</th>
           <th>JODA</th>
           <th>JODA WP TOTAL</th>
+          <th>TIME / BLOCK TOTAL</th>
         </tr>
       </thead>
       <tbody id="calcChartBody">
-        <tr class="empty-row"><td class="sno">1</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td></tr>
-        <tr class="empty-row"><td class="sno">2</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td></tr>
-        <tr class="empty-row"><td class="sno">3</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td></tr>
-        <tr class="empty-row"><td class="sno">4</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td></tr>
-        <tr class="empty-row"><td class="sno">5</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td></tr>
+        <tr class="empty-row"><td class="sno">1</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td><td class="blocktot"></td></tr>
+        <tr class="empty-row"><td class="sno">2</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td><td class="blocktot"></td></tr>
+        <tr class="empty-row"><td class="sno">3</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td><td class="blocktot"></td></tr>
+        <tr class="empty-row"><td class="sno">4</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td><td class="blocktot"></td></tr>
+        <tr class="empty-row"><td class="sno">5</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td><td class="blocktot"></td></tr>
       </tbody>
     </table>
   </div>
@@ -294,8 +297,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
   <h2>Help</h2>
   <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
+    <li>Har [time] Name: block ka total agle block tak TIME / BLOCK TOTAL mein aayega.</li>
     <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
-    <li>Home page se back karne par Exit confirmation aayega.</li>
   </ol>
 </section>
 </main>
@@ -342,6 +345,7 @@ function keyNum(n){return String(n).padStart(3,'0')}
 function nums(s){return s.match(/\d+/g)||[]}
 
 const SYMBOL_RE=/[,.!"':;/\-+#%×_`•°–—<>\[\]{}?|\\=*@$^&~]/g;
+const HEADER_RE=/^\s*\[([^\]]+)\]\s*([^:\n]*?)\s*:\s*/;
 function cleanSymbols(s){return (s||'').replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim()}
 function detectFolderKey(rawLine,currentFolder){
  const headerMatch=rawLine.match(/^\s*\[[^\]]*\]\s*[^:\n]*:\s*([A-Za-z]{2,6})\b/i);
@@ -350,7 +354,17 @@ function detectFolderKey(rawLine,currentFolder){
  if(folderMatch)return folderMatch[1].toUpperCase();
  return currentFolder||'';
 }
-function stripMessageHeader(rawLine){return rawLine.replace(/^\s*\[[^\]]*\]\s*[^:\n]*:\s*/,'')}
+function detectMessageBlock(rawLine,currentBlock){
+ const m=rawLine.match(HEADER_RE);
+ if(!m)return currentBlock;
+ const timePart=(m[1]||'').trim();
+ const senderPart=(m[2]||'').trim();
+ return {
+  id:timePart+'|'+senderPart,
+  label:'['+timePart+']'+(senderPart?' '+senderPart:'')
+ };
+}
+function stripMessageHeader(rawLine){return rawLine.replace(HEADER_RE,'')}
 function cleanBeforeBracket(rawLine){
  let removedText=[];
  let cleaned=rawLine.replace(/([^(\n]*)\(/g,(full,before)=>{
@@ -401,7 +415,7 @@ function extractJodaList(tokens){
  return jodas;
 }
 
-function parseLine(rawLine,folder=''){
+function parseLine(rawLine,folder='',block=null){
  let groups=[],occupied=[],lineUncalc=[],m;
  const bodyLine=stripMessageHeader(rawLine);
  const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine);
@@ -415,7 +429,7 @@ function parseLine(rawLine,folder=''){
  while((m=allJodaRe.exec(line))!==null){
   let v=Number(m[1]);
   let jodas=['11','22','33','44','55','66','77','88','99','00'];
-  groups.push({folder,numbersText:jodas.join(' '),multiplyText:'10×'+v+'='+(10*v),jodaText:jodas.join(' '),entries:jodas.map(n=>({number:keyNum(n),value:v})),label:jodas.join(' ')+'=10×'+v+'='+(10*v)});
+  groups.push({folder,block,numbersText:jodas.join(' '),multiplyText:'10×'+v+'='+(10*v),jodaText:jodas.join(' '),entries:jodas.map(n=>({number:keyNum(n),value:v})),label:jodas.join(' ')+'=10×'+v+'='+(10*v)});
   occupied.push([m.index,allJodaRe.lastIndex]);
  }
 
@@ -435,7 +449,7 @@ function parseLine(rawLine,folder=''){
    hEntries.push({type:'A.H.',digit:d,value:v},{type:'B.H.',digit:d,value:v});
   }
   groups.push({
-   folder,
+   folder,block,
    numbersText:rawNs.join(' ')+' '+mode.toUpperCase(),
    multiplyText:hEntries.length+'×'+v+'='+(hEntries.length*v),
    hrufEntries:hEntries,
@@ -496,7 +510,7 @@ function parseLine(rawLine,folder=''){
     ...jodaList.map(n=>({number:keyNum(n),value:v2}))
    ];
    groups.push({
-    folder,numbersText:base.join(' '),multiplyText:base.length+'×'+effVal+'='+baseTotal,
+    folder,block,numbersText:base.join(' '),multiplyText:base.length+'×'+effVal+'='+baseTotal,
     palatNumbersText:revList.join(' '),palatMultiplyText:revList.length?(revList.length+'×'+v2+'='+palatTotal):'',
     palatTotal,jodaText:jodaList.join(' '),jodaWpTotal,jodaWpMultiplyText,entries,totalOverride:baseTotal
    });
@@ -522,7 +536,7 @@ function parseLine(rawLine,folder=''){
     ...jodaList.map(n=>({number:keyNum(n),value:effVal}))
    ];
    groups.push({
-    folder,numbersText:base.join(' '),multiplyText:base.length+'×'+effVal+'='+baseTotal,
+    folder,block,numbersText:base.join(' '),multiplyText:base.length+'×'+effVal+'='+baseTotal,
     palatNumbersText:revList.join(' '),palatMultiplyText:revList.length?(revList.length+'×'+effVal+'='+palatTotal):'',
     palatTotal,jodaText:jodaList.join(' '),jodaWpTotal,jodaWpMultiplyText,entries,totalOverride:baseTotal
    });
@@ -532,13 +546,13 @@ function parseLine(rawLine,folder=''){
 
   if(rawNs.length===1&&rawNs[0].length>2&&new Set(rawNs[0].split('')).size>1){
    let ns=generateDigitPairs(rawNs[0],isCut);
-   groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal}))});
+   groups.push({folder,block,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal}))});
    occupied.push([start,endPos]);
    continue;
   }
 
   let ns=normalizeRepeatedDigits(rawNs);
-  groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal}))});
+  groups.push({folder,block,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal}))});
   occupied.push([start,endPos]);
  }
 
@@ -568,7 +582,7 @@ function parseLine(rawLine,folder=''){
     jodaWpMultiplyText=jodaList.length?(jodaList.join(' ')+'='+jodaList.length+'×'+pVal+'='+jodaWpTotal):'';
     palatEntries=[...revList.map(n=>({number:keyNum(n),value:pVal})),...jodaList.map(n=>({number:keyNum(n),value:pVal}))];
    }
-   groups.push({folder,numbersText:ns.join(' '),multiplyText:ns.length+'×'+v+'='+(ns.length*v),palatNumbersText:revList.join(' '),palatMultiplyText:revList.length?(revList.length+'×'+pVal+'='+palatBonus):'',palatTotal:palatBonus,jodaText:jodaList.join(' '),jodaWpTotal,jodaWpMultiplyText,entries:[...ns.map(n=>({number:keyNum(n),value:v})),...palatEntries],totalOverride:ns.length*v});
+   groups.push({folder,block,numbersText:ns.join(' '),multiplyText:ns.length+'×'+v+'='+(ns.length*v),palatNumbersText:revList.join(' '),palatMultiplyText:revList.length?(revList.length+'×'+pVal+'='+palatBonus):'',palatTotal:palatBonus,jodaText:jodaList.join(' '),jodaWpTotal,jodaWpMultiplyText,entries:[...ns.map(n=>({number:keyNum(n),value:v})),...palatEntries],totalOverride:ns.length*v});
   }
  }
 
@@ -580,7 +594,7 @@ function parseLine(rawLine,folder=''){
   const cleanUncalc=lineUncalc.map(formatUncalcItem).filter(Boolean).join(', ');
   if(cleanUncalc){
    if(groups.length)groups[0].uncalcText=(groups[0].uncalcText?groups[0].uncalcText+', ':'')+cleanUncalc;
-   else groups.push({folder,uncalcText:cleanUncalc,numbersText:'',multiplyText:'',entries:[],totalOverride:0});
+   else groups.push({folder,block,uncalcText:cleanUncalc,numbersText:'',multiplyText:'',entries:[],totalOverride:0});
   }
  }
  return groups;
@@ -589,11 +603,31 @@ function parseLine(rawLine,folder=''){
 function groupTotal(g){return typeof g.totalOverride==='number'?g.totalOverride:(g.entries||[]).reduce((s,e)=>s+e.value,0)}
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 
+function computeBlockTotals(groups){
+ const map=new Map();
+ groups.forEach((g,idx)=>{
+  const id=g.block&&g.block.id?g.block.id:'UNBLOCKED';
+  const label=g.block&&g.block.label?g.block.label:'GENERAL';
+  if(!map.has(id))map.set(id,{id,label,total:0,lastIndex:idx});
+  const t=groupTotal(g);
+  const hasCalc=Boolean(g.numbersText||g.multiplyText);
+  const rowTotal=hasCalc?t:0;
+  const palatTotal=Number(g.palatTotal||0);
+  const jodaWp=Number(g.jodaWpTotal||0);
+  const entry=map.get(id);
+  entry.total+=rowTotal+palatTotal+jodaWp;
+  entry.lastIndex=idx;
+ });
+ return map;
+}
+
 function buildChartText(groups){
  if(!groups.length)return '';
+ const blockMap=computeBlockTotals(groups);
  const buckets=new Map();
  groups.forEach(g=>{const key=g.folder||'GENERAL';if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(g)});
  let grandWithExtra=0,out=[];
+ const printedBlocks=new Set();
  buckets.forEach((items,folder)=>{
   let folderNormal=0,folderWithExtra=0;
   items.forEach(g=>{
@@ -611,6 +645,12 @@ function buildChartText(groups){
    if(numText&&mulText)out.push(numText+'='+mulText);
    if(g.palatNumbersText&&g.palatMultiplyText)out.push(g.palatNumbersText+'='+g.palatMultiplyText);
    if(g.jodaWpMultiplyText)out.push(g.jodaWpMultiplyText);
+   const bId=g.block&&g.block.id?g.block.id:'UNBLOCKED';
+   if(g.block&&!printedBlocks.has(bId)){
+    printedBlocks.add(bId);
+    const bInfo=blockMap.get(bId);
+    out.push('BLOCK '+bInfo.label+' TOTAL = '+bInfo.total);
+   }
   });
   grandWithExtra+=folderWithExtra;
   out.push(folder+' TOTAL. '+folderNormal);
@@ -622,14 +662,16 @@ function buildChartText(groups){
 function renderCalcChart(groups){
  const tbody=$('calcChartBody');
  if(!groups.length){
-  tbody.innerHTML=[1,2,3,4,5].map(i=>'<tr class="empty-row"><td class="sno">'+i+'</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td></tr>').join('');
+  tbody.innerHTML=[1,2,3,4,5].map(i=>'<tr class="empty-row"><td class="sno">'+i+'</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td><td class="blocktot"></td></tr>').join('');
   return;
  }
+ const blockMap=computeBlockTotals(groups);
  const buckets=new Map();
  groups.forEach(g=>{const key=g.folder||'GENERAL';if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(g)});
  let html='',sno=0,grandWithExtra=0;
+ const printedBlocks=new Set();
  buckets.forEach((items,folder)=>{
-  if(buckets.size>1)html+='<tr class="folder-row"><td colspan="7">FOLDER: '+escapeHtml(folder)+'</td></tr>';
+  if(buckets.size>1)html+='<tr class="folder-row"><td colspan="8">FOLDER: '+escapeHtml(folder)+'</td></tr>';
   let folderNormal=0,folderWithExtra=0;
   items.forEach(g=>{
    const t=groupTotal(g);
@@ -649,12 +691,19 @@ function renderCalcChart(groups){
    const numCell=[numText,g.palatNumbersText].filter(Boolean).map(escapeHtml).join('<br>');
    const totCell=[hasCalc?String(rowTotal):'',palatTotal?String(palatTotal):''].filter(Boolean).map(escapeHtml).join('<br>');
    const jodaWpCell=g.jodaWpMultiplyText?escapeHtml(g.jodaWpMultiplyText):(jodaWp?String(jodaWp):'');
-   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+numCell+'</td><td class="mul">'+mulCell+'</td><td class="tot">'+totCell+'</td><td class="joda">'+escapeHtml(jodaText)+'</td><td class="jodawp">'+jodaWpCell+'</td></tr>';
+   const bId=g.block&&g.block.id?g.block.id:'UNBLOCKED';
+   let blockCell='';
+   if(g.block&&!printedBlocks.has(bId)){
+    printedBlocks.add(bId);
+    const bInfo=blockMap.get(bId);
+    blockCell=escapeHtml(bInfo.label)+'<br><b>'+bInfo.total+'</b>';
+   }
+   html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+numCell+'</td><td class="mul">'+mulCell+'</td><td class="tot">'+totCell+'</td><td class="joda">'+escapeHtml(jodaText)+'</td><td class="jodawp">'+jodaWpCell+'</td><td class="blocktot">'+blockCell+'</td></tr>';
   });
   grandWithExtra+=folderWithExtra;
-  html+='<tr class="folder-sub"><td colspan="4"></td><td colspan="3">'+escapeHtml(folder)+' TOTAL. '+folderNormal+'</td></tr>';
+  html+='<tr class="folder-sub"><td colspan="4"></td><td colspan="4">'+escapeHtml(folder)+' TOTAL. '+folderNormal+'</td></tr>';
  });
- html+='<tr class="grand-total"><td colspan="4"></td><td colspan="3">GRAND TOTAL. '+grandWithExtra+'</td></tr>';
+ html+='<tr class="grand-total"><td colspan="4"></td><td colspan="4">GRAND TOTAL. '+grandWithExtra+'</td></tr>';
  tbody.innerHTML=html;
 }
 
@@ -682,10 +731,12 @@ function renderHrufBoxes(){
 function calculate(){
  previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
  let activeFolder='';
+ let activeBlock=null;
  $('message').value.split(/\n/).forEach(l=>{
   if(!l.trim())return;
   activeFolder=detectFolderKey(l,activeFolder);
-  previewGroups.push(...parseLine(l,activeFolder));
+  activeBlock=detectMessageBlock(l,activeBlock);
+  previewGroups.push(...parseLine(l,activeFolder,activeBlock));
  });
  renderCalcChart(previewGroups);
  renderBoard();
