@@ -18,6 +18,7 @@ h2{font-size:16px;margin:2px 0 8px}h3{margin:8px 0 5px;font-size:13.5px}
 input,textarea,select{font:inherit;width:100%;border:1px solid #c7d0d9;border-radius:8px;padding:8px;margin:3px 0 7px;font-size:12.5px}
 textarea{min-height:95px;resize:vertical}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.actions button{min-height:36px}
+.actions-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.actions-4 button{min-height:36px}
 .chart-actions{margin:6px 0 8px}
 .actions-2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.actions-2 button{min-height:38px}
 .result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:8px;padding:10px;line-height:1.4;min-height:38px;font-size:12px}
@@ -148,7 +149,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Har block ka total <b>BLOCK TOTAL</b> mein aayega.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Har block ka total <b>BLOCK TOT</b> mein aayega.</p>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
@@ -173,8 +174,9 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
       </tbody>
     </table>
   </div>
-  <div class="actions chart-actions">
+  <div class="actions-4 chart-actions">
     <button class="green" onclick="copyChartResult()">COPY RESULT</button>
+    <button class="blue" onclick="copyBlockTotals()">COPY BLOCK TOT</button>
     <button class="green" onclick="addToLedger()">ADD TO LEDGER</button>
     <button class="red" onclick="clearResult()">CLEAR</button>
   </div>
@@ -620,6 +622,23 @@ function computeBlockTotals(groups){
  return {map,grand};
 }
 
+function buildBlockTotalText(groups){
+ if(!groups.length)return '';
+ const {map:blockMap,grand:blockGrand}=computeBlockTotals(groups);
+ const printed=new Set();
+ const lines=[];
+ groups.forEach(g=>{
+  const bId=g.block&&g.block.id?g.block.id:'UNBLOCKED';
+  if(g.block&&!printed.has(bId)){
+   printed.add(bId);
+   lines.push(String(blockMap.get(bId)));
+  }
+ });
+ if(!lines.length)return '';
+ lines.push('BLOCK GRAND TOTAL. '+blockGrand);
+ return lines.join('\n');
+}
+
 function buildChartText(groups){
  if(!groups.length)return '';
  const {map:blockMap,grand:blockGrand}=computeBlockTotals(groups);
@@ -824,6 +843,7 @@ function useInCalculator(){$('message').value=$('cleanMessage').value;navigate('
 async function copyClean(){try{await navigator.clipboard.writeText($('cleanMessage').value);$('replaceStatus').textContent='मैसेज कॉपी हो गया।'}catch(e){$('cleanMessage').select();document.execCommand('copy')}}
 async function copyTextFallback(text,msg){try{await navigator.clipboard.writeText(text);alert(msg)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();alert(msg)}}
 async function copyChartResult(){const text=buildChartText(previewGroups);if(!text.trim()){alert('Copy karne ke liye koi chart data nahi hai.');return}await copyTextFallback(text,'Chart result copy ho gaya.')}
+async function copyBlockTotals(){const text=buildBlockTotalText(previewGroups);if(!text.trim()){alert('Copy karne ke liye koi block total nahi hai.');return}await copyTextFallback(text,'Block total copy ho gaya.')}
 function makeRange(){let a=Number($('rangeFrom').value),b=Number($('rangeTo').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<a||b>999){alert('सही From–To भरें।');return}$('rangeResult').textContent=Array.from({length:b-a+1},(_,i)=>keyNum(a+i)).join(', ')}
 function downloadCSV(){let rows=[['Number','Points'],...ledger.map(x=>[x.number,x.value]),...hrufLedger.map(x=>[x.type+' '+x.digit,x.value])],blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jantri-ledger.csv';a.click();URL.revokeObjectURL(url)}
 async function shareData(){let text=$('finalText').textContent+'\nGRAND TOTAL: '+$('grandTotal').textContent;if(navigator.share){try{await navigator.share({title:'Jantri Ledger',text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);alert('डेटा कॉपी हो गया।')}catch(e){alert(text)}}}
