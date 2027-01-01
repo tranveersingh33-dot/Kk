@@ -5,39 +5,39 @@
 <title>Jantri Ledger</title>
 <style>
 :root{--navy:#07183f;--green:#078b2c;--blue:#087ee8;--red:#e52d3c;--bg:#edf1f5;--border:#d8e0e8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#15213a;font-size:13.5px}
-header{background:var(--navy);color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold}
-header small{font-size:12px;font-weight:normal}
-main{max-width:980px;margin:auto;padding:11px}
-button{border:0;border-radius:8px;background:var(--navy);color:#fff;padding:10px 9px;font-weight:bold;font-size:12.5px;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#15213a;font-size:13px}
+header{background:var(--navy);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:bold}
+header small{font-size:11.5px;font-weight:normal}
+main{max-width:940px;margin:auto;padding:9px}
+button{border:0;border-radius:8px;background:var(--navy);color:#fff;padding:9px 8px;font-weight:bold;font-size:12px;cursor:pointer}
 button.green{background:var(--green)}button.blue{background:var(--blue)}button.red{background:var(--red)}button.pale{background:#e6edf5;color:#17223a}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}.menu button{border-radius:18px;padding:12px 7px}
 .top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
-.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:13px;margin:8px 0}
-h2{font-size:17px;margin:2px 0 10px}h3{margin:10px 0 6px;font-size:14px}
-input,textarea,select{font:inherit;width:100%;border:1px solid #c7d0d9;border-radius:8px;padding:9px;margin:3px 0 7px;font-size:13px}
-textarea{min-height:105px;resize:vertical}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.actions button{min-height:40px}
-.chart-actions{margin:7px 0 9px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:11px;margin:7px 0}
+h2{font-size:16px;margin:2px 0 8px}h3{margin:8px 0 5px;font-size:13.5px}
+input,textarea,select{font:inherit;width:100%;border:1px solid #c7d0d9;border-radius:8px;padding:8px;margin:3px 0 7px;font-size:12.5px}
+textarea{min-height:95px;resize:vertical}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.actions button{min-height:36px}
+.chart-actions{margin:6px 0 8px}
 .actions-2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.actions-2 button{min-height:38px}
-.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:8px;padding:10px;line-height:1.4;min-height:38px;font-size:12.5px}
-.calc-chart-wrap{overflow-x:auto;margin:4px 0 7px;background:#fff;border:1.5px solid #111}
-.calc-chart{width:100%;border-collapse:collapse;min-width:520px;background:#fff}
-.calc-chart th,.calc-chart td{border:1px solid #111;padding:3px 4px;font-size:9.5px;line-height:1.22;color:#111;vertical-align:top}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border:1px solid #dbe3eb;border-radius:8px;padding:10px;line-height:1.4;min-height:38px;font-size:12px}
+.calc-chart-wrap{overflow-x:auto;margin:4px 0 6px;background:#fff;border:1.5px solid #111}
+.calc-chart{width:100%;border-collapse:collapse;min-width:340px;background:#fff}
+.calc-chart th,.calc-chart td{border:1px solid #111;padding:2px 3px;font-size:8.5px;line-height:1.15;color:#111;vertical-align:top}
 .calc-chart th{text-align:center;font-weight:700;background:#eef1f4}
-.calc-chart td.sno{text-align:right;width:22px;font-variant-numeric:tabular-nums}
-.calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8;max-width:64px}
-.calc-chart td.num{text-align:left;word-break:break-word;max-width:78px}
-.calc-chart td.mul{text-align:left;white-space:nowrap;width:72px}
-.calc-chart td.tot{text-align:right;width:44px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.calc-chart td.joda{text-align:left;white-space:nowrap;width:44px;color:#334155;background:#f8fafc}
-.calc-chart td.jodawp{text-align:right;white-space:nowrap;width:72px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
-.calc-chart td.blocktot{text-align:right;white-space:nowrap;width:76px;color:#07183f;background:#eef5ff;font-weight:700;font-variant-numeric:tabular-nums}
+.calc-chart td.sno{text-align:right;width:18px;font-variant-numeric:tabular-nums}
+.calc-chart td.uncalc{text-align:left;word-break:break-word;color:#9b1c1c;background:#fff8f8;max-width:48px}
+.calc-chart td.num{text-align:left;word-break:break-word;max-width:66px}
+.calc-chart td.mul{text-align:left;white-space:nowrap;width:54px}
+.calc-chart td.tot{text-align:right;width:34px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc-chart td.joda{text-align:left;white-space:nowrap;width:30px;color:#334155;background:#f8fafc}
+.calc-chart td.jodawp{text-align:right;white-space:nowrap;width:44px;color:#0f5126;background:#f3fbf6;font-variant-numeric:tabular-nums}
+.calc-chart td.blocktot{text-align:right;white-space:nowrap;width:46px;color:#07183f;background:#eef5ff;font-weight:700;font-variant-numeric:tabular-nums}
 .calc-chart tr.folder-row td{background:#e7eff8;font-weight:800;color:var(--navy);text-align:left}
-.calc-chart tr.block-row td{background:#f7f4e6;font-weight:700;color:#4a3b00;text-align:left}
-.calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:left;padding-left:6px}
-.calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:left;padding-left:6px;border-top:1.5px solid #111}
-.calc-chart tr.empty-row td{height:14px}
+.calc-chart tr.folder-sub td{background:#f2faf4;font-weight:700;text-align:left;padding-left:5px}
+.calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:left;padding-left:5px;border-top:1.5px solid #111}
+.calc-chart tr.block-grand-total td{background:#e6f0ff;color:#07183f;font-weight:800;text-align:left;padding-left:5px}
+.calc-chart tr.empty-row td{height:13px}
 #board{background:#c4ddfa;border:2px solid #7bb4e7;padding:6px;border-radius:5px}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:0;padding:0;background:transparent;color:#101827;border:0;border-radius:0;font-size:10px}
@@ -53,7 +53,7 @@ textarea{min-height:105px;resize:vertical}.row{display:grid;grid-template-column
 .board-entry label{font-size:11px;font-weight:bold;color:#172d9b}
 .board-entry input,.board-entry select{margin:2px 0 0;padding:5px;border:1.5px solid #111;border-radius:0;background:#d5e6fb;min-width:0;font-size:11px}
 .board-entry button{padding:7px 4px;min-height:33px;background:#078b2c;font-size:11px}
-.hidden{display:none!important}.small{font-size:12px;color:#586579;line-height:1.38;margin:5px 0}
+.hidden{display:none!important}.small{font-size:11.5px;color:#586579;line-height:1.35;margin:4px 0}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;border-bottom:1px solid #dce3e9;font-size:12px}th{background:#f1f5f9}.total{background:#e2f5e8;color:#16833b;font-weight:bold;text-align:right;padding:10px;border-radius:8px;margin-top:7px;font-size:13px}
 .pagebar{display:flex;align-items:center;gap:8px;margin:0 0 10px}.pagebar button{padding:7px 11px}.pagebar span{font-weight:bold;font-size:13px}
 #loginScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#06183f,#123d75);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -136,29 +136,32 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message">[1/1, 5:59 PM] M Amar Nath: 82.83.85.89.90.92.93.95.96.98.99.(30) fb
+  <textarea id="message">[1/1, 5:57 PM] M Amar Nath:
+05.50.08.80.01.10.00.19.91.16.61.into.5
+[1/1, 5:58 PM] M Amar Nath: Fd
+19 91 59 88 83 07 (20
 [1/1, 5:59 PM] M Amar Nath:
- 38.39.40.42.45.(20)
-[1/1, 5:59 PM] M Amar Nath: 01.02.04.07.08.12.13.14.(10)</textarea>
+02 72 01 07 (20
+82 83 85 89 90 92 93 95 96 98 99 (30</textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Har <b>[time] Name:</b> block ka total agle block tak <b>TIME / BLOCK TOTAL</b> mein aayega.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Har block ka total <b>BLOCK TOTAL</b> mein aayega.</p>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
       <thead>
         <tr>
           <th>S.NO.</th>
-          <th>NOT MULTIPLIED</th>
+          <th>NOT MUL</th>
           <th>NUMBER</th>
-          <th>MULTIPLY</th>
+          <th>MUL</th>
           <th>TOTAL</th>
           <th>JODA</th>
-          <th>JODA WP TOTAL</th>
-          <th>TIME / BLOCK TOTAL</th>
+          <th>WP TOT</th>
+          <th>BLOCK TOT</th>
         </tr>
       </thead>
       <tbody id="calcChartBody">
@@ -297,7 +300,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
   <h2>Help</h2>
   <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
-    <li>Har [time] Name: block ka total agle block tak TIME / BLOCK TOTAL mein aayega.</li>
+    <li>Har block ka total BLOCK TOT mein aayega aur BLOCK GRAND TOTAL neeche dikhega.</li>
     <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
   </ol>
 </section>
@@ -354,15 +357,11 @@ function detectFolderKey(rawLine,currentFolder){
  if(folderMatch)return folderMatch[1].toUpperCase();
  return currentFolder||'';
 }
-function detectMessageBlock(rawLine,currentBlock){
+function detectMessageBlock(rawLine,currentBlock,seqRef){
  const m=rawLine.match(HEADER_RE);
  if(!m)return currentBlock;
- const timePart=(m[1]||'').trim();
- const senderPart=(m[2]||'').trim();
- return {
-  id:timePart+'|'+senderPart,
-  label:'['+timePart+']'+(senderPart?' '+senderPart:'')
- };
+ seqRef.count+=1;
+ return {id:'BLK_'+seqRef.count};
 }
 function stripMessageHeader(rawLine){return rawLine.replace(HEADER_RE,'')}
 function cleanBeforeBracket(rawLine){
@@ -605,25 +604,25 @@ function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;'
 
 function computeBlockTotals(groups){
  const map=new Map();
- groups.forEach((g,idx)=>{
+ let grand=0;
+ groups.forEach(g=>{
   const id=g.block&&g.block.id?g.block.id:'UNBLOCKED';
-  const label=g.block&&g.block.label?g.block.label:'GENERAL';
-  if(!map.has(id))map.set(id,{id,label,total:0,lastIndex:idx});
+  if(!map.has(id))map.set(id,0);
   const t=groupTotal(g);
   const hasCalc=Boolean(g.numbersText||g.multiplyText);
   const rowTotal=hasCalc?t:0;
   const palatTotal=Number(g.palatTotal||0);
   const jodaWp=Number(g.jodaWpTotal||0);
-  const entry=map.get(id);
-  entry.total+=rowTotal+palatTotal+jodaWp;
-  entry.lastIndex=idx;
+  const add=rowTotal+palatTotal+jodaWp;
+  map.set(id,map.get(id)+add);
+  if(g.block)grand+=add;
  });
- return map;
+ return {map,grand};
 }
 
 function buildChartText(groups){
  if(!groups.length)return '';
- const blockMap=computeBlockTotals(groups);
+ const {map:blockMap,grand:blockGrand}=computeBlockTotals(groups);
  const buckets=new Map();
  groups.forEach(g=>{const key=g.folder||'GENERAL';if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(g)});
  let grandWithExtra=0,out=[];
@@ -648,13 +647,13 @@ function buildChartText(groups){
    const bId=g.block&&g.block.id?g.block.id:'UNBLOCKED';
    if(g.block&&!printedBlocks.has(bId)){
     printedBlocks.add(bId);
-    const bInfo=blockMap.get(bId);
-    out.push('BLOCK '+bInfo.label+' TOTAL = '+bInfo.total);
+    out.push('BLOCK TOTAL. '+blockMap.get(bId));
    }
   });
   grandWithExtra+=folderWithExtra;
   out.push(folder+' TOTAL. '+folderNormal);
  });
+ if(printedBlocks.size)out.push('BLOCK GRAND TOTAL. '+blockGrand);
  out.push('GRAND TOTAL. '+grandWithExtra);
  return out.join('\n');
 }
@@ -665,7 +664,7 @@ function renderCalcChart(groups){
   tbody.innerHTML=[1,2,3,4,5].map(i=>'<tr class="empty-row"><td class="sno">'+i+'</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td><td class="blocktot"></td></tr>').join('');
   return;
  }
- const blockMap=computeBlockTotals(groups);
+ const {map:blockMap,grand:blockGrand}=computeBlockTotals(groups);
  const buckets=new Map();
  groups.forEach(g=>{const key=g.folder||'GENERAL';if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(g)});
  let html='',sno=0,grandWithExtra=0;
@@ -695,14 +694,14 @@ function renderCalcChart(groups){
    let blockCell='';
    if(g.block&&!printedBlocks.has(bId)){
     printedBlocks.add(bId);
-    const bInfo=blockMap.get(bId);
-    blockCell=escapeHtml(bInfo.label)+'<br><b>'+bInfo.total+'</b>';
+    blockCell=String(blockMap.get(bId));
    }
    html+='<tr><td class="sno">'+sno+'</td><td class="uncalc">'+escapeHtml(uncalcText)+'</td><td class="num">'+numCell+'</td><td class="mul">'+mulCell+'</td><td class="tot">'+totCell+'</td><td class="joda">'+escapeHtml(jodaText)+'</td><td class="jodawp">'+jodaWpCell+'</td><td class="blocktot">'+blockCell+'</td></tr>';
   });
   grandWithExtra+=folderWithExtra;
   html+='<tr class="folder-sub"><td colspan="4"></td><td colspan="4">'+escapeHtml(folder)+' TOTAL. '+folderNormal+'</td></tr>';
  });
+ if(printedBlocks.size)html+='<tr class="block-grand-total"><td colspan="4"></td><td colspan="4">BLOCK GRAND TOTAL. '+blockGrand+'</td></tr>';
  html+='<tr class="grand-total"><td colspan="4"></td><td colspan="4">GRAND TOTAL. '+grandWithExtra+'</td></tr>';
  tbody.innerHTML=html;
 }
@@ -732,10 +731,11 @@ function calculate(){
  previewGroups=[];parseErrors=[];unmultipliedParts=[];palatNotes=[];
  let activeFolder='';
  let activeBlock=null;
+ const seqRef={count:0};
  $('message').value.split(/\n/).forEach(l=>{
   if(!l.trim())return;
   activeFolder=detectFolderKey(l,activeFolder);
-  activeBlock=detectMessageBlock(l,activeBlock);
+  activeBlock=detectMessageBlock(l,activeBlock,seqRef);
   previewGroups.push(...parseLine(l,activeFolder,activeBlock));
  });
  renderCalcChart(previewGroups);
