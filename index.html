@@ -138,11 +138,11 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message">$ M Amar Nath
+  <textarea id="message">[1/2, 9:02 AM] M Amar Nath:
 05.50.08.80.01.10.00.19.91.16.61.into.5
-$ Fd
-19 91 59 88 83 07 (20
 $
+19 91 59 88 83 07 (20
+[1/2, 9:04 AM] M Amar Nath:
 02 72 01 07 (20
 82 83 85 89 90 92 93 95 96 98 99 (30</textarea>
   <div class="actions">
@@ -150,7 +150,7 @@ $
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. <b>$</b> (ya <b>[time] Name:</b>) se naya <b>BLOCK TOT</b> shuru hota hai.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. <b>[time] Name:</b> aur <b>$</b> dono same <b>BLOCK TOT</b> formula chalate hain.</p>
   <h3>Time Block Totals</h3>
   <div id="timeBlockSummary" class="time-summary">Koi block nahi.</div>
   <h3>Calculation Chart</h3>
@@ -305,7 +305,7 @@ $
   <h2>Help</h2>
   <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
-    <li>$ (ya [time] Name:) se naya block shuru hota hai aur uska total BLOCK TOT mein aayega.</li>
+    <li>[time] Name: aur $ dono same BLOCK TOT formula chalate hain.</li>
     <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
   </ol>
 </section>
@@ -353,8 +353,8 @@ function keyNum(n){return String(n).padStart(3,'0')}
 function nums(s){return s.match(/\d+/g)||[]}
 
 const SYMBOL_RE=/[,.!"':;/\-+#%×_`•°–—<>\[\]{}?|\\=*@$^&~]/g;
-const HEADER_RE=/^\s*\[([^\]]+)\]\s*([^:\n]*?)\s*:\s*/;
-const DOLLAR_HEADER_RE=/^\s*\$(?:\s*([^\n]*))?$/;
+const BLOCK_HEADER_RE=/^\s*(?:\[([^\]]+)\]\s*([^:\n]*?)\s*:|\$(?:\s*([^\n]*))?)\s*$/;
+const TIME_HEADER_PREFIX_RE=/^\s*\[([^\]]+)\]\s*([^:\n]*?)\s*:\s*/;
 function cleanSymbols(s){return (s||'').replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim()}
 function detectFolderKey(rawLine,currentFolder){
  const headerMatch=rawLine.match(/^\s*\[[^\]]*\]\s*[^:\n]*:\s*([A-Za-z]{2,6})\b/i);
@@ -365,34 +365,29 @@ function detectFolderKey(rawLine,currentFolder){
  if(folderMatch)return folderMatch[1].toUpperCase();
  return currentFolder||'';
 }
-function isBlockTriggerLine(rawLine){
- return HEADER_RE.test(rawLine)||DOLLAR_HEADER_RE.test(rawLine);
+function parseBlockHeader(rawLine){
+ const tm=rawLine.match(TIME_HEADER_PREFIX_RE);
+ if(tm){
+  const timeText=(tm[1]||'').trim();
+  const senderText=(tm[2]||'').trim();
+  return {label:'['+timeText+']'+(senderText?' '+senderText:'')};
+ }
+ const dm=rawLine.match(BLOCK_HEADER_RE);
+ if(dm&&dm[0].trim().startsWith('$')){
+  const tagText=(dm[3]||'').trim();
+  return {label:tagText?('$ '+tagText):'$'};
+ }
+ return null;
 }
 function detectMessageBlock(rawLine,currentBlock,seqRef){
- const m=rawLine.match(HEADER_RE);
- if(m){
-  seqRef.count+=1;
-  const timeText=(m[1]||'').trim();
-  const senderText=(m[2]||'').trim();
-  return {
-   id:'BLK_'+seqRef.count,
-   label:'['+timeText+']'+(senderText?' '+senderText:'')
-  };
- }
- const dm=rawLine.match(DOLLAR_HEADER_RE);
- if(dm){
-  seqRef.count+=1;
-  const tagText=(dm[1]||'').trim();
-  return {
-   id:'BLK_'+seqRef.count,
-   label:'$ '+(tagText||'BLOCK '+seqRef.count)
-  };
- }
- return currentBlock;
+ const hdr=parseBlockHeader(rawLine);
+ if(!hdr)return currentBlock;
+ seqRef.count+=1;
+ return {id:'BLK_'+seqRef.count,label:hdr.label};
 }
 function stripMessageHeader(rawLine){
- if(DOLLAR_HEADER_RE.test(rawLine))return '';
- return rawLine.replace(HEADER_RE,'');
+ if(BLOCK_HEADER_RE.test(rawLine))return '';
+ return rawLine.replace(TIME_HEADER_PREFIX_RE,'');
 }
 function cleanBeforeBracket(rawLine){
  let removedText=[];
@@ -511,7 +506,7 @@ function parseLine(rawLine,folder='',block=null){
   let validTail=(kwMatch?kwMatch[1]:'').trim();
   if(validTail.length<tail.length){
    let tailIdx=m[0].indexOf(tail);
-   if(tailIdx!==-1)cleanEndOffset=m.index+tailIdx+validTail.length;
+   if(tailIdx!==-1)cleanEndOffset=m[0].indexOf(tail)+validTail.length;
   }
   let endPos=cleanEndOffset>0?cleanEndOffset:bracketRe.lastIndex;
 
@@ -797,20 +792,7 @@ function calculate(){
  let activeFolder='';
  let activeBlock=null;
  const seqRef={count:0};
- const rawLines=$('message').value.split(/\n/);
- const expandedLines=[];
- rawLines.forEach(line=>{
-  if(!line.trim())return;
-  if(HEADER_RE.test(line)||DOLLAR_HEADER_RE.test(line)){expandedLines.push(line);return;}
-  const parts=line.split(/\s*\$\s*/);
-  if(parts.length>1){
-   if(parts[0].trim())expandedLines.push(parts[0].trim());
-   for(let i=1;i<parts.length;i++)expandedLines.push('$ '+parts[i].trim());
-  }else{
-   expandedLines.push(line);
-  }
- });
- expandedLines.forEach(l=>{
+ $('message').value.split(/\n/).forEach(l=>{
   if(!l.trim())return;
   activeFolder=detectFolderKey(l,activeFolder);
   activeBlock=detectMessageBlock(l,activeBlock,seqRef);
