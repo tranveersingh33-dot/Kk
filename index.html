@@ -39,6 +39,7 @@ textarea{min-height:95px;resize:vertical}.row{display:grid;grid-template-columns
 .calc-chart tr.grand-total td{background:#dcefe3;color:#0f5126;font-weight:800;text-align:left;padding-left:5px;border-top:1.5px solid #111}
 .calc-chart tr.block-grand-total td{background:#e6f0ff;color:#07183f;font-weight:800;text-align:left;padding-left:5px}
 .calc-chart tr.empty-row td{height:13px}
+.time-summary{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;margin:4px 0 7px;font-size:11px;line-height:1.4;white-space:pre-wrap}
 #board{background:#c4ddfa;border:2px solid #7bb4e7;padding:6px;border-radius:5px}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 3px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;min-height:0;padding:0;background:transparent;color:#101827;border:0;border-radius:0;font-size:10px}
@@ -137,11 +138,11 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
 <section class="page panel hidden" id="calcPage">
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
-  <textarea id="message">[1/1, 5:57 PM] M Amar Nath:
+  <textarea id="message">[1/2, 9:02 AM] M Amar Nath:
 05.50.08.80.01.10.00.19.91.16.61.into.5
-[1/1, 5:58 PM] M Amar Nath: Fd
+$ M Amar Nath Fd
 19 91 59 88 83 07 (20
-[1/1, 5:59 PM] M Amar Nath:
+$ 9:04 AM
 02 72 01 07 (20
 82 83 85 89 90 92 93 95 96 98 99 (30</textarea>
   <div class="actions">
@@ -149,7 +150,9 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Har block ka total <b>BLOCK TOT</b> mein aayega.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Naya block <b>[time] Name:</b> ya <b>$</b> se shuru hota hai.</p>
+  <h3>Time Block Totals</h3>
+  <div id="timeBlockSummary" class="time-summary">Koi time block nahi.</div>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
@@ -302,7 +305,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
   <h2>Help</h2>
   <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
-    <li>Har block ka total BLOCK TOT mein aayega aur BLOCK GRAND TOTAL neeche dikhega.</li>
+    <li>[time] Name: ya $ se naya block shuru hota hai aur uska total BLOCK TOT mein aayega.</li>
     <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
   </ol>
 </section>
@@ -351,21 +354,43 @@ function nums(s){return s.match(/\d+/g)||[]}
 
 const SYMBOL_RE=/[,.!"':;/\-+#%×_`•°–—<>\[\]{}?|\\=*@$^&~]/g;
 const HEADER_RE=/^\s*\[([^\]]+)\]\s*([^:\n]*?)\s*:\s*/;
+const DOLLAR_HEADER_RE=/^\s*\$\s*([^\n]*)$/;
 function cleanSymbols(s){return (s||'').replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim()}
 function detectFolderKey(rawLine,currentFolder){
  const headerMatch=rawLine.match(/^\s*\[[^\]]*\]\s*[^:\n]*:\s*([A-Za-z]{2,6})\b/i);
  if(headerMatch)return headerMatch[1].toUpperCase();
+ const dollarMatch=rawLine.match(/^\s*\$\s*(?:[^\s]+\s+)*([A-Za-z]{2,6})\b/i);
+ if(dollarMatch)return dollarMatch[1].toUpperCase();
  const folderMatch=rawLine.match(/\b(SG|FD|GB|GL|DS|GW|MR)\b(?=\s+\d)/i);
  if(folderMatch)return folderMatch[1].toUpperCase();
  return currentFolder||'';
 }
 function detectMessageBlock(rawLine,currentBlock,seqRef){
  const m=rawLine.match(HEADER_RE);
- if(!m)return currentBlock;
- seqRef.count+=1;
- return {id:'BLK_'+seqRef.count};
+ if(m){
+  seqRef.count+=1;
+  const timeText=(m[1]||'').trim();
+  const senderText=(m[2]||'').trim();
+  return {
+   id:'BLK_'+seqRef.count,
+   label:'['+timeText+']'+(senderText?' '+senderText:'')
+  };
+ }
+ const dm=rawLine.match(DOLLAR_HEADER_RE);
+ if(dm){
+  seqRef.count+=1;
+  const tagText=(dm[1]||'').trim();
+  return {
+   id:'BLK_'+seqRef.count,
+   label:'$ '+(tagText||'BLOCK '+seqRef.count)
+  };
+ }
+ return currentBlock;
 }
-function stripMessageHeader(rawLine){return rawLine.replace(HEADER_RE,'')}
+function stripMessageHeader(rawLine){
+ if(DOLLAR_HEADER_RE.test(rawLine))return '';
+ return rawLine.replace(HEADER_RE,'');
+}
 function cleanBeforeBracket(rawLine){
  let removedText=[];
  let cleaned=rawLine.replace(/([^(\n]*)\(/g,(full,before)=>{
@@ -419,6 +444,7 @@ function extractJodaList(tokens){
 function parseLine(rawLine,folder='',block=null){
  let groups=[],occupied=[],lineUncalc=[],m;
  const bodyLine=stripMessageHeader(rawLine);
+ if(!bodyLine.trim())return groups;
  const {cleaned:line,removedText}=cleanBeforeBracket(bodyLine);
  if(removedText.length){
   const msg=removedText.join(' ');
@@ -606,10 +632,11 @@ function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;'
 
 function computeBlockTotals(groups){
  const map=new Map();
+ const labels=new Map();
  let grand=0;
  groups.forEach(g=>{
   const id=g.block&&g.block.id?g.block.id:'UNBLOCKED';
-  if(!map.has(id))map.set(id,0);
+  if(!map.has(id)){map.set(id,0);labels.set(id,g.block&&g.block.label?g.block.label:'');}
   const t=groupTotal(g);
   const hasCalc=Boolean(g.numbersText||g.multiplyText);
   const rowTotal=hasCalc?t:0;
@@ -619,19 +646,34 @@ function computeBlockTotals(groups){
   map.set(id,map.get(id)+add);
   if(g.block)grand+=add;
  });
- return {map,grand};
+ return {map,labels,grand};
+}
+
+function renderTimeBlockSummary(groups){
+ const el=$('timeBlockSummary');
+ if(!el)return;
+ if(!groups.length){el.textContent='Koi time block nahi.';return;}
+ const {map,labels,grand}=computeBlockTotals(groups);
+ const lines=[];
+ map.forEach((total,id)=>{
+  if(id==='UNBLOCKED')return;
+  lines.push((labels.get(id)||id)+' = '+total);
+ });
+ if(!lines.length){el.textContent='Koi time block nahi.';return;}
+ lines.push('BLOCK GRAND TOTAL. '+grand);
+ el.textContent=lines.join('\n');
 }
 
 function buildBlockTotalText(groups){
  if(!groups.length)return '';
- const {map:blockMap,grand:blockGrand}=computeBlockTotals(groups);
+ const {map:blockMap,labels:blockLabels,grand:blockGrand}=computeBlockTotals(groups);
  const printed=new Set();
  const lines=[];
  groups.forEach(g=>{
   const bId=g.block&&g.block.id?g.block.id:'UNBLOCKED';
   if(g.block&&!printed.has(bId)){
    printed.add(bId);
-   lines.push(String(blockMap.get(bId)));
+   lines.push((blockLabels.get(bId)||bId)+' = '+blockMap.get(bId));
   }
  });
  if(!lines.length)return '';
@@ -641,7 +683,7 @@ function buildBlockTotalText(groups){
 
 function buildChartText(groups){
  if(!groups.length)return '';
- const {map:blockMap,grand:blockGrand}=computeBlockTotals(groups);
+ const {map:blockMap,labels:blockLabels,grand:blockGrand}=computeBlockTotals(groups);
  const buckets=new Map();
  groups.forEach(g=>{const key=g.folder||'GENERAL';if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(g)});
  let grandWithExtra=0,out=[];
@@ -666,7 +708,7 @@ function buildChartText(groups){
    const bId=g.block&&g.block.id?g.block.id:'UNBLOCKED';
    if(g.block&&!printedBlocks.has(bId)){
     printedBlocks.add(bId);
-    out.push('BLOCK TOTAL. '+blockMap.get(bId));
+    out.push((blockLabels.get(bId)||'BLOCK')+' TOTAL. '+blockMap.get(bId));
    }
   });
   grandWithExtra+=folderWithExtra;
@@ -678,6 +720,7 @@ function buildChartText(groups){
 }
 
 function renderCalcChart(groups){
+ renderTimeBlockSummary(groups);
  const tbody=$('calcChartBody');
  if(!groups.length){
   tbody.innerHTML=[1,2,3,4,5].map(i=>'<tr class="empty-row"><td class="sno">'+i+'</td><td class="uncalc"></td><td class="num"></td><td class="mul"></td><td class="tot"></td><td class="joda"></td><td class="jodawp"></td><td class="blocktot"></td></tr>').join('');
