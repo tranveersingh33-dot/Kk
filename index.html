@@ -138,7 +138,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
   <textarea id="message">$68 14 19 64 94 61 98(20
-.[1/2, 9:02 AM] M Amar Nath: 68 14 19 64 94 61 98(20
+[1/2, 9:02 AM] M Amar Nath: 19 64 94 61 98(20
 $ Fd
 19 91 59 88 83 07 (20
 $
@@ -149,7 +149,7 @@ $
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. First column mein <b>$</b> (jaise <b>$68...</b>) ya <b>.[date, time] Name:</b> aane par wahan se block total <b>BLOCK TOT</b> mein aayega.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. First column mein <b>$</b> (jaise <b>$68...</b>) ya <b>[date, time] Name:</b> aane par wahan se block total <b>BLOCK TOT</b> mein aayega.</p>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
@@ -302,7 +302,7 @@ $
   <h2>Help</h2>
   <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
-    <li>First column mein $ (jaise $68...) ya .[date, time] Name: aane par wahan se block total BLOCK TOT mein aayega aur BLOCK GRAND TOTAL neeche dikhega.</li>
+    <li>First column mein $ (jaise $68...) ya [date, time] Name: aane par wahan se block total BLOCK TOT mein aayega aur BLOCK GRAND TOTAL neeche dikhega.</li>
     <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
   </ol>
 </section>
@@ -489,7 +489,7 @@ function parseLine(rawLine,folder='',block=null){
   let validTail=(kwMatch?kwMatch[1]:'').trim();
   if(validTail.length<tail.length){
    let tailIdx=m[0].indexOf(tail);
-   if(tailIdx!==-1)cleanEndOffset=m.index+tailIdx+validTail.length;
+   if(tailIdx!==-1)cleanEndOffset=m[0].indexOf(tail,m.index) !== -1 ? m[0].indexOf(tail,m.index) + validTail.length : m.index+tailIdx+validTail.length;
   }
   let endPos=cleanEndOffset>0?cleanEndOffset:bracketRe.lastIndex;
 
