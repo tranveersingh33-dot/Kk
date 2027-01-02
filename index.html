@@ -149,7 +149,7 @@ $
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Har <b>$</b> block ka total <b>BLOCK TOT</b> mein aayega.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Line ke first column mein <b>$</b> (ya <b>[date, time] Name:</b>) aane par wahan se block total <b>BLOCK TOT</b> mein aayega.</p>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
@@ -302,7 +302,7 @@ $
   <h2>Help</h2>
   <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
-    <li>Har $ block ka total BLOCK TOT mein aayega aur BLOCK GRAND TOTAL neeche dikhega.</li>
+    <li>First column mein $ (ya [date, time] Name:) aane par wahan se block total BLOCK TOT mein aayega aur BLOCK GRAND TOTAL neeche dikhega.</li>
     <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
   </ol>
 </section>
@@ -350,13 +350,13 @@ function keyNum(n){return String(n).padStart(3,'0')}
 function nums(s){return s.match(/\d+/g)||[]}
 
 const SYMBOL_RE=/[,.!"':;/\-+#%×_`•°–—<>\[\]{}?|\\=*@$^&~]/g;
-const HEADER_RE=/^\s*(?:\[([^\]]+)\]\s*([^:\n]*?)\s*:|\$(?:\s*([^\n]*))?)/;
-const DOLLAR_ONLY_RE=/^\s*\$(?:\s*([^\n]*))?$/;
+const HEADER_RE=/^(?:\[([^\]]+)\]\s*([^:\n]*?)\s*:|\$(?:\s*([^\n]*))?)/;
+const DOLLAR_ONLY_RE=/^\$(?:\s*([^\n]*))?$/;
 function cleanSymbols(s){return (s||'').replace(SYMBOL_RE,' ').replace(/\s+/g,' ').trim()}
 function detectFolderKey(rawLine,currentFolder){
- const headerMatch=rawLine.match(/^\s*\[[^\]]*\]\s*[^:\n]*:\s*([A-Za-z]{2,6})\b/i);
+ const headerMatch=rawLine.match(/^\[[^\]]*\]\s*[^:\n]*:\s*([A-Za-z]{2,6})\b/i);
  if(headerMatch)return headerMatch[1].toUpperCase();
- const dollarMatch=rawLine.match(/^\s*\$\s*(?:[^\s]+\s+)*([A-Za-z]{2,6})\b/i);
+ const dollarMatch=rawLine.match(/^\$\s*(?:[^\s]+\s+)*([A-Za-z]{2,6})\b/i);
  if(dollarMatch)return dollarMatch[1].toUpperCase();
  const folderMatch=rawLine.match(/\b(SG|FD|GB|GL|DS|GW|MR)\b(?=\s+\d)/i);
  if(folderMatch)return folderMatch[1].toUpperCase();
