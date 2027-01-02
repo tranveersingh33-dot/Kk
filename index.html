@@ -138,13 +138,14 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
   <div class="pagebar"><button onclick="goBack()">← BACK</button><span>CALCULATED / TOTAL</span></div>
   <h2>Message Paste / Calculator</h2>
   <textarea id="message">$ 94 61 98(20
-[1/2, 9:02 AM] M Amar Nath: 19 64 94 61(40</textarea>
+[1/2, 9:02 AM] M Amar Nath: 89 89 (20
+67 76 89(20</textarea>
   <div class="actions">
     <button class="green" onclick="pasteText()">PASTE</button>
     <button class="blue" onclick="calculate()">SUBMIT / CALCULATE</button>
     <button class="red" onclick="closeInput()">CLOSE</button>
   </div>
-  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. First column mein <b>$</b> (jaise <b>$ 94...</b> ya <b>$94...</b>) ya <b>[date, time] Name:</b> aane par wahan se block total <b>BLOCK TOT</b> mein aayega.</p>
+  <p class="small"><b>plt/palat</b> aur <b>wp</b> mein joda ka total sirf <b>JODA WP TOTAL</b> mein aayega. Same number repeat hone par (jaise <b>89 89 (20</b>) har baar ki value count hogi. First column mein <b>$</b> ya <b>[date, time] Name:</b> aane par wahan se block total <b>BLOCK TOT</b> mein aayega.</p>
   <h3>Calculation Chart</h3>
   <div class="calc-chart-wrap">
     <table class="calc-chart">
@@ -297,8 +298,8 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 5px;
   <h2>Help</h2>
   <ol style="padding-left:20px;line-height:1.6;font-size:12.5px">
     <li>CALCULATED / TOTAL mein message paste karke SUBMIT dabaye.</li>
-    <li>First column mein $ (jaise $ 94 61 98(20) ya [date, time] Name: (jaise [1/2, 9:02 AM] M Amar Nath: 19 64 94 61(40) aane par wahan se block total BLOCK TOT mein aayega aur BLOCK GRAND TOTAL neeche dikhega.</li>
-    <li>A.H. / B.H. ke haruf values Board aur Ledger mein auto add honge.</li>
+    <li>Same number repeat hone par (jaise 89 89 (20) uski value utni hi baar add hogi.</li>
+    <li>First column mein $ ya [date, time] Name: aane par wahan se block total BLOCK TOT mein aayega aur BLOCK GRAND TOTAL neeche dikhega.</li>
   </ol>
 </section>
 </main>
@@ -496,7 +497,7 @@ function parseLine(rawLine,folder='',block=null){
 
   if(palatMatch){
    let v2=Number(palatMatch[2]);
-   let base=normalizeRepeatedDigits(rawNs);
+   let base=normalizeRepeatedDigits(rawNs,true);
    let revList=[],jodaList=extractJodaList(base);
    base.forEach(n=>{
     if(isJodaToken(n))return;
@@ -522,7 +523,7 @@ function parseLine(rawLine,folder='',block=null){
   }
 
   if(isWp){
-   let base=normalizeRepeatedDigits(rawNs);
+   let base=normalizeRepeatedDigits(rawNs,true);
    let revList=[],jodaList=extractJodaList(base);
    base.forEach(n=>{
     if(isJodaToken(n))return;
@@ -554,7 +555,7 @@ function parseLine(rawLine,folder='',block=null){
    continue;
   }
 
-  let ns=normalizeRepeatedDigits(rawNs);
+  let ns=normalizeRepeatedDigits(rawNs,true);
   groups.push({folder,block,numbersText:ns.join(' '),multiplyText:ns.length+'×'+effVal+'='+(ns.length*effVal),jodaText:extractJodaList(ns).join(' '),entries:ns.map(n=>({number:keyNum(n),value:effVal}))});
   occupied.push([start,endPos]);
  }
@@ -568,8 +569,8 @@ function parseLine(rawLine,folder='',block=null){
   let lm=sliceLeft.match(/((?:\d+)(?:\s+\d+)*)\s*$/);
   let rmPlat=right.match(/^\s*(\d+(?:\.\d+)?)\s+(?:palt|plt|plat|palat|writing)\s*(\d+(?:\.\d+)?)/i);
   let rm=right.match(/^\s*(\d+(?:\.\d+)?)/);
-  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rmPlat[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rmPlat[0].length}
-  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]));v=Number(rm[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rm[0].length}
+  if(lm&&rmPlat){ns=normalizeRepeatedDigits(nums(lm[1]),true);v=Number(rmPlat[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rmPlat[0].length}
+  else if(lm&&rm){ns=normalizeRepeatedDigits(nums(lm[1]),true);v=Number(rm[1]);start=prevEnd+sliceLeft.length-lm[0].length;finish=ir.lastIndex+rm[0].length}
   if(ns.length&&v!==null&&v>0&&!occupied.some(([a,b])=>start<b&&finish>a)){
    occupied.push([start,finish]);
    let palatBonus=0,palatEntries=[],revList=[],jodaList=extractJodaList(ns),jodaWpTotal=0,jodaWpMultiplyText='',pVal=0;
